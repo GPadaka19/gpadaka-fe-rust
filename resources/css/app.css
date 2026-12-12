@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/jetbrains-mono';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+/* White and near-black with one cobalt accent, sharp corners: the look of the design preview. */
+@theme {
+    --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-ink: #111111;
+    --color-muted: #4a4a4a;
+    --color-subtle: #555555;
+    --color-surface: #f4f4f4;
+    --color-surface-strong: #e9e9e9;
+    --color-line: #e6e6e6;
+    --color-accent: #1a4be0;
+    --color-accent-soft: #e6ebfc;
+    --color-night: #111111;
+    --color-night-line: #2a2a2a;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-white font-sans text-ink antialiased;
+    }
+
+    ::selection {
+        @apply bg-accent text-white;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+}

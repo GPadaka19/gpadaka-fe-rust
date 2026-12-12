@@ -1,0 +1,33 @@
+# Runs the production image locally against its own PostgreSQL:
+#   APP_KEY=$(./target/debug/gpadaka key:generate --show) docker compose up --build
+# then open http://localhost:8080. On Coolify, deploy the Dockerfile and use a Coolify PostgreSQL resource instead.
+services:
+    app:
+        build: .
+        ports:
+            - '8080:8000'
+        environment:
+            APP_NAME: Gusti Padaka
+            APP_URL: http://localhost:8080
+            APP_KEY: ${APP_KEY:?Set APP_KEY, see the comment at the top of compose.yaml}
+            DATABASE_URL: postgres://gpadaka:gpadaka@db/gpadaka
+        depends_on:
+            db:
+                condition: service_healthy
+
+    db:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_USER: gpadaka
+            POSTGRES_PASSWORD: gpadaka
+            POSTGRES_DB: gpadaka
+        volumes:
+            - db:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U gpadaka']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+volumes:
+    db:
