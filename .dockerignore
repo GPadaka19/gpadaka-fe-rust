@@ -17,3 +17,4 @@ Dockerfile
 *.log
 .DS_Store
 storage/app/public
+storage/app/private

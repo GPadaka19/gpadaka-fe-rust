@@ -10,6 +10,7 @@ const navigation = [
     { href: '/admin/projects', label: 'Projects', exact: false },
     { href: '/admin/achievements', label: 'Achievements', exact: false },
     { href: '/admin/focus-areas', label: 'Focus areas', exact: false },
+    { href: '/admin/cv', label: 'CV', exact: false },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

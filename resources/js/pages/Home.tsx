@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import {
     ArrowUpRightIcon,
+    DownloadIcon,
     GitHubIcon,
     LinkedInIcon,
     MailIcon,
@@ -104,7 +105,16 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         })}
                     </nav>
 
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        {profile.cv_available && (
+                            <Link
+                                href="/cv"
+                                className="inline-flex h-11 items-center gap-2 bg-accent px-5 font-medium text-white hover:bg-[#153cb3]"
+                            >
+                                <DownloadIcon />
+                                Download CV
+                            </Link>
+                        )}
                         <a
                             href={profile.github_url}
                             aria-label="GitHub"

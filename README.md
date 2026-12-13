@@ -39,6 +39,9 @@ Buka http://127.0.0.1:8000, dan halaman admin di http://127.0.0.1:8000/admin. Pe
 | Halaman proyek `/projects/{slug}` (meta SEO, gambar OG, JSON-LD `CreativeWork` dan breadcrumb) | `src/http/handlers/project.rs`, `resources/js/pages/Project.tsx` |
 | Tulisan proyek, Markdown yang diubah ke HTML di server | `Project::description_html` di `src/models/project.rs` |
 | `/sitemap.xml` dan `/robots.txt` | `src/http/handlers/seo.rs` |
+| Download CV lewat form `/cv` (Turnstile, link bertanda tangan 15 menit) | `src/http/handlers/cv.rs`, `resources/js/pages/Cv.tsx` |
+| Cek Turnstile dan notifikasi Telegram | `src/integrations/` |
+| Upload CV dan daftar peminta di admin | `src/http/handlers/admin/cv.rs`, `resources/js/pages/admin/Cv.tsx` |
 | Isi portofolio (profil, pengalaman, proyek, prestasi, bidang fokus) | tabel database, model di `src/models/` |
 | Isi awal saat database masih kosong | `database/migrations/2026_12_13_100100_insert_initial_portfolio.rs` |
 | Halaman admin: login dan CRUD | `src/http/handlers/admin/`, `resources/js/pages/admin/` |
@@ -48,6 +51,7 @@ Buka http://127.0.0.1:8000, dan halaman admin di http://127.0.0.1:8000/admin. Pe
 | Komponen dan tipe props | `resources/js/components/`, `resources/js/types/` |
 | Screenshot proyek bawaan | `public/images/projects/` |
 | Screenshot yang di-upload dari admin | `storage/app/public/projects/`, tampil di `/storage/projects/...` |
+| CV yang di-upload dari admin (privat, hanya lewat form) | `storage/app/private/cv/` |
 
 ## Docker
 
@@ -73,7 +77,18 @@ DATABASE_URL=postgres://user:password@host:5432/gpadaka
 
 `APP_ENV=production`, `APP_DEBUG=false`, `INERTIA_SSR=true`, dan `SERVER_HOST=0.0.0.0` sudah diatur di image. `APP_NAME` tidak wajib: tanpa variabel itu, nama situs di judul halaman tetap "Gusti Padaka" (`src/config/app.rs`).
 
-Screenshot yang di-upload dari admin disimpan di `/app/storage/app/public`. Pasang **persistent storage** Coolify di path itu, kalau tidak, file-nya hilang setiap deploy.
+File yang di-upload dari admin disimpan di `/app/storage/app`: screenshot di `public/`, CV di `private/`. Pasang **persistent storage** Coolify di `/app/storage/app`, kalau tidak, file-nya hilang setiap deploy.
+
+Untuk download CV, tambahkan juga:
+
+```ini
+TURNSTILE_SITE_KEY=...           # Cloudflare → Turnstile → Add widget, untuk domain situs
+TURNSTILE_SECRET_KEY=...
+TELEGRAM_BOT_TOKEN=...           # opsional: notifikasi ke Telegram setiap ada yang download CV
+TELEGRAM_CHAT_ID=...
+```
+
+Tanpa kunci Turnstile, form `/cv` menampilkan "CV tidak tersedia". Cara mendapatkan token bot dan chat ID ada di `.env.example`.
 
 Akun admin dibuat sekali setelah deploy pertama, dari terminal container di Coolify:
 

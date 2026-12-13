@@ -13,6 +13,9 @@ pub struct Profile {
     pub linkedin_url: String,
     pub resume_url: Option<String>,
     pub about: String,
+    /// The uploaded CV, on the private `local` disk: it's only sent through the request form.
+    pub cv_path: Option<String>,
+    pub cv_uploaded_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
