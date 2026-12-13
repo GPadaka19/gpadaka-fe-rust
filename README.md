@@ -97,3 +97,10 @@ Akun admin dibuat sekali setelah deploy pertama, dari terminal container di Cool
 ```
 
 Tanpa terminal interaktif, isi password lewat environment supaya tidak tercatat di riwayat shell: `ADMIN_PASSWORD=... ./gpadaka admin:user --email kamu@contoh.com`.
+
+Admin hanya bisa dibuka lewat Tailscale, di `https://admin.gpadaka.com`:
+
+- `ADMIN_DOMAIN=admin.gpadaka.com` di environment Coolify membuat `/admin` hanya menjawab di host itu; di `gpadaka.com/admin` hasilnya 404.
+- Record DNS `admin` mengarah ke IP Tailscale server (`100.64.50.20`), *DNS only* (tanpa proxy Cloudflare).
+- Router Traefik untuk `admin.gpadaka.com` memakai allowlist IP Tailscale (`100.64.0.0/10`), jadi permintaan ke IP publik server dengan host itu ditolak.
+- Sertifikatnya dari Let's Encrypt lewat DNS challenge Cloudflare, karena Let's Encrypt tidak bisa menjangkau IP Tailscale.

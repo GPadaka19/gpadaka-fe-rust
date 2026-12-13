@@ -22,6 +22,46 @@ async fn guests_are_sent_to_the_login_page(app: Application) {
     app.post("/admin/projects").await.assert_redirect_to("/admin/login");
 }
 
+fn app_with_admin_domain() -> Application {
+    app::testing::configure()
+        .with_env("ADMIN_DOMAIN", "admin.localhost")
+        .create()
+}
+
+#[laravel::test(app = app_with_admin_domain)]
+async fn the_admin_area_answers_only_on_its_domain(app: Application) {
+    app.get("/admin/login").await.assert_not_found();
+    app.get("/admin").await.assert_not_found();
+    app.get("/").await.assert_ok();
+
+    app.get("/admin/login")
+        .header("host", "admin.localhost")
+        .await
+        .assert_ok();
+    app.get("/")
+        .header("host", "admin.localhost")
+        .await
+        .assert_redirect_to("/admin");
+}
+
+#[laravel::test(app = app_with_admin_domain)]
+async fn the_admin_logs_in_on_the_admin_domain(app: Application) -> laravel::Result<()> {
+    let user = admin().await?;
+
+    app.get("/admin")
+        .header("host", "admin.localhost")
+        .await
+        .assert_redirect_to("/admin/login");
+    app.post("/admin/login")
+        .header("host", "admin.localhost")
+        .form([("email", "admin@example.com"), ("password", "correct horse battery")])
+        .await
+        .assert_redirect_to("/admin")
+        .assert_authenticated_as(&user);
+
+    Ok(())
+}
+
 #[laravel::test]
 async fn the_login_page_is_hidden_from_search_engines(app: Application) {
     app.get("/admin/login")

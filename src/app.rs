@@ -2,6 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::head::{Head, OgImage, OgType, Robots, TwitterCard};
 use laravel::{Application, inertia, model};
 
+use crate::config::app::Admin;
 use crate::http::middleware::HandleInertiaRequests;
 use crate::models::User;
 use crate::routes;
@@ -15,8 +16,14 @@ pub fn configure() -> ApplicationBuilder {
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
-        .with_routing(|routing, _| {
+        .with_routing(|routing, config| {
+            let admin_domain = config
+                .section::<Admin>()
+                .domain
+                .clone()
+                .filter(|domain| !domain.is_empty());
             routing
+                .web(move |route| routes::admin::routes(route, admin_domain.as_deref()))
                 .web(routes::web::routes)
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
