@@ -37,7 +37,8 @@ fn area(route: &mut Router) {
 
                 resource!(profile).single();
                 resource!(experiences);
-                resource!(projects).middleware_for([Action::Store, Action::Update], LimitUploads::megabytes(8));
+                // A cover and up to 10 more screenshots, each at most 4 MB.
+                resource!(projects).middleware_for([Action::Store, Action::Update], LimitUploads::megabytes(48));
                 resource!(achievements);
                 resource!(focus_areas);
 

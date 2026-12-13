@@ -89,6 +89,7 @@ struct ProjectProps<'a> {
     url: Option<&'a str>,
     repo_url: Option<&'a str>,
     image: Option<&'a str>,
+    gallery: &'a [String],
     description_html: Option<String>,
 }
 
@@ -102,6 +103,7 @@ impl<'a> From<&'a Project> for ProjectProps<'a> {
             url: project.url.as_deref(),
             repo_url: project.repo_url.as_deref(),
             image: project.image.as_deref(),
+            gallery: &project.gallery,
             description_html: project.description_html(),
         }
     }

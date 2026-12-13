@@ -14,6 +14,9 @@ pub struct Project {
     pub url: Option<String>,
     pub repo_url: Option<String>,
     pub image: Option<String>,
+    /// More screenshots for the project page, in the order they show.
+    #[default]
+    pub gallery: Json<Vec<String>>,
     #[default]
     pub position: i32,
     pub created_at: Timestamp,
