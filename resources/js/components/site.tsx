@@ -1,4 +1,8 @@
+import { Link } from '@inertiajs/react';
+import { useEffect } from 'react';
 import type { ReactNode, SVGProps } from 'react';
+
+import type { Contact } from '../types/portfolio';
 
 export function SectionHeading({ number, children }: { number: string; children: ReactNode }) {
     return (
@@ -73,5 +77,142 @@ export function ArrowUpRightIcon(props: IconProps) {
         <Icon width="16" height="16" {...props}>
             <path d="M7 17 17 7M8 7h9v9" />
         </Icon>
+    );
+}
+
+/**
+ * Scrolls smoothly to a section when an in-page link (`#about`) is clicked. This isn't CSS
+ * `scroll-behavior: smooth`, because Inertia's own scrolling (to the top of a new page, or back to where
+ * you were) would then animate too, showing the next page slide up from the middle.
+ */
+export function useSmoothAnchors() {
+    useEffect(() => {
+        function onClick(event: MouseEvent) {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+            const target = link ? document.getElementById(link.getAttribute('href')!.slice(1)) : null;
+            if (!target) {
+                return;
+            }
+
+            event.preventDefault();
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+            // Keep Inertia's state on the history entry, or the back button loses the page.
+            window.history.replaceState(window.history.state, '', `#${target.id}`);
+
+            // Move the keyboard there too, as following the link normally would.
+            if (!target.hasAttribute('tabindex')) {
+                target.setAttribute('tabindex', '-1');
+            }
+            target.focus({ preventScroll: true });
+        }
+
+        document.addEventListener('click', onClick);
+        return () => document.removeEventListener('click', onClick);
+    }, []);
+}
+
+/** On the home page the links scroll to its sections; elsewhere they go back to them. */
+export function SiteHeader({ profile, onHome = false }: { profile: Contact; onHome?: boolean }) {
+    const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+    const linkClass = 'py-3 hover:underline hover:underline-offset-4';
+    const mark = (
+        <>
+            <span className="flex size-[30px] items-center justify-center bg-accent font-mono text-[13px] font-medium text-white">
+                gp
+            </span>
+            gpadaka
+        </>
+    );
+
+    return (
+        <header className="border-b border-line">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5 sm:px-8">
+                {onHome ? (
+                    <a href="#top" className="flex items-center gap-2.5 py-2 text-[17px] font-semibold">
+                        {mark}
+                    </a>
+                ) : (
+                    <Link href="/" className="flex items-center gap-2.5 py-2 text-[17px] font-semibold">
+                        {mark}
+                    </Link>
+                )}
+                <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 text-[15px]">
+                    {onHome ? (
+                        <>
+                            <a href={section('about')} className={linkClass}>
+                                About
+                            </a>
+                            <a href={section('projects')} className={linkClass}>
+                                Projects
+                            </a>
+                        </>
+                    ) : (
+                        <>
+                            <Link href={section('about')} className={linkClass}>
+                                About
+                            </Link>
+                            <Link href={section('projects')} className={linkClass}>
+                                Projects
+                            </Link>
+                        </>
+                    )}
+                    <a href="#contact" className={linkClass}>
+                        Contact
+                    </a>
+                    <a
+                        href={profile.resume_url ?? profile.linkedin_url}
+                        className="bg-accent-soft px-[18px] py-3 font-medium text-accent hover:bg-accent hover:text-white"
+                    >
+                        Résumé
+                    </a>
+                </nav>
+            </div>
+        </header>
+    );
+}
+
+export function SiteFooter({ profile, label }: { profile: Contact; label: string }) {
+    return (
+        <footer id="contact" className="bg-night text-[#f4f4f4]">
+            <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 pt-24 pb-10 sm:px-8">
+                <p className="font-mono text-[13px] tracking-[0.08em] text-[#999] uppercase">{label}</p>
+                <h2 className="max-w-[820px] text-[44px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-[64px]">
+                    Have something to build? Let&apos;s talk.
+                </h2>
+                <a
+                    href={`mailto:${profile.email}`}
+                    className="flex items-center gap-3 self-start bg-white px-[22px] py-4 text-lg font-medium text-ink hover:bg-accent hover:text-white"
+                >
+                    {profile.email}
+                    <span aria-hidden="true">→</span>
+                </a>
+                <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-night-line pt-6">
+                    <span className="font-mono text-xs text-[#999]">© 2026 {profile.name} · Yogyakarta</span>
+                    <div className="flex gap-6 text-sm">
+                        <a href={profile.github_url} className="hover:underline hover:underline-offset-4">
+                            GitHub
+                        </a>
+                        <a href={profile.linkedin_url} className="hover:underline hover:underline-offset-4">
+                            LinkedIn
+                        </a>
+                        <a href="#top" className="hover:underline hover:underline-offset-4">
+                            Back to top ↑
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
     );
 }

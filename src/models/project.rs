@@ -8,6 +8,7 @@ pub struct Project {
     pub slug: String,
     pub name: String,
     pub summary: String,
+    pub description: Option<String>,
     #[default]
     pub tags: Json<Vec<String>>,
     pub url: Option<String>,
@@ -20,6 +21,17 @@ pub struct Project {
 }
 
 impl Project {
+    /// The write-up as HTML. Raw HTML in the Markdown is escaped and unsafe link protocols such as
+    /// `javascript:` are dropped, so the page can render it as is...
+    pub fn description_html(&self) -> Option<String> {
+        let description = self.description.as_deref()?.trim();
+        if description.is_empty() {
+            return None;
+        }
+
+        markdown::to_html_with_options(description, &markdown::Options::gfm()).ok()
+    }
+
     pub async fn ordered() -> laravel::Result<Vec<Self>> {
         Self::query().order_by(Self::position).order_by(Self::id).get().await
     }

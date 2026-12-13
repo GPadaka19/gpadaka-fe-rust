@@ -41,6 +41,7 @@ export interface Project {
     slug: string;
     name: string;
     summary: string;
+    description: string | null;
     tags: string[];
     url: string | null;
     repo_url: string | null;
@@ -59,6 +60,27 @@ export interface Portfolio {
     profile: Omit<Profile, 'id' | 'about'> & { about: string[] };
     focus: FocusArea[];
     experiences: { id: number; period: string; role: string; organization: string; summary: string; tags: string[] }[];
-    projects: Project[];
+    projects: Omit<Project, 'description' | 'position'>[];
     achievements: { id: number; date: string; title: string }[];
+}
+
+// The project page (src/http/handlers/project.rs).
+export interface Contact {
+    name: string;
+    email: string;
+    github_url: string;
+    linkedin_url: string;
+    resume_url: string | null;
+}
+
+export interface ProjectLink {
+    slug: string;
+    name: string;
+}
+
+export interface ProjectPage {
+    profile: Contact;
+    project: Omit<Project, 'id' | 'position' | 'description'> & { description_html: string | null };
+    previous: ProjectLink | null;
+    next: ProjectLink | null;
 }
