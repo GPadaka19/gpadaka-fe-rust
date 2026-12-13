@@ -1,4 +1,5 @@
 pub mod achievements;
+pub mod cv;
 pub mod dashboard;
 pub mod experiences;
 pub mod focus_areas;

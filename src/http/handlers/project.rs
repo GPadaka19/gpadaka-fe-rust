@@ -58,12 +58,13 @@ fn page_head(project: &Project, profile: &Profile) -> Head {
 
 /// What the header and footer need...
 #[derive(Serialize)]
-struct ContactProps<'a> {
+pub(crate) struct ContactProps<'a> {
     name: &'a str,
     email: &'a str,
     github_url: &'a str,
     linkedin_url: &'a str,
     resume_url: Option<&'a str>,
+    cv_available: bool,
 }
 
 impl<'a> From<&'a Profile> for ContactProps<'a> {
@@ -74,6 +75,7 @@ impl<'a> From<&'a Profile> for ContactProps<'a> {
             github_url: &profile.github_url,
             linkedin_url: &profile.linkedin_url,
             resume_url: profile.resume_url.as_deref(),
+            cv_available: profile.cv_path.is_some(),
         }
     }
 }

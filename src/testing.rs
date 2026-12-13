@@ -23,6 +23,11 @@ pub fn configure() -> ApplicationBuilder {
             ("SEARCH_ENGINE", "database"),
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
+            ("TELEGRAM_BOT_TOKEN", "test-token"),
+            ("TELEGRAM_CHAT_ID", "42"),
+            // Cloudflare's test keys; tests fake the call that checks the token...
+            ("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA"),
+            ("TURNSTILE_SITE_KEY", "1x00000000000000000000AA"),
             ("WORKFLOW_STORE", "memory"),
         ])
         .refresh_database()

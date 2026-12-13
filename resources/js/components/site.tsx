@@ -72,6 +72,14 @@ export function MailIcon(props: IconProps) {
     );
 }
 
+export function DownloadIcon(props: IconProps) {
+    return (
+        <Icon width="18" height="18" {...props}>
+            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+        </Icon>
+    );
+}
+
 export function ArrowUpRightIcon(props: IconProps) {
     return (
         <Icon width="16" height="16" {...props}>
@@ -171,12 +179,21 @@ export function SiteHeader({ profile, onHome = false }: { profile: Contact; onHo
                     <a href="#contact" className={linkClass}>
                         Contact
                     </a>
-                    <a
-                        href={profile.resume_url ?? profile.linkedin_url}
-                        className="bg-accent-soft px-[18px] py-3 font-medium text-accent hover:bg-accent hover:text-white"
-                    >
-                        Résumé
-                    </a>
+                    {profile.cv_available ? (
+                        <Link
+                            href="/cv"
+                            className="bg-accent-soft px-[18px] py-3 font-medium text-accent hover:bg-accent hover:text-white"
+                        >
+                            Résumé
+                        </Link>
+                    ) : (
+                        <a
+                            href={profile.resume_url ?? profile.linkedin_url}
+                            className="bg-accent-soft px-[18px] py-3 font-medium text-accent hover:bg-accent hover:text-white"
+                        >
+                            Résumé
+                        </a>
+                    )}
                 </nav>
             </div>
         </header>
