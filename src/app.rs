@@ -1,5 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
-use laravel::head::{Head, OgType, Robots, TwitterCard};
+use laravel::head::{Head, OgImage, OgType, Robots, TwitterCard};
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::HandleInertiaRequests;
@@ -25,10 +25,15 @@ pub fn configure() -> ApplicationBuilder {
         .with_head(|head, config| {
             head.defaults(
                 Head::new()
-                    .description("Gusti Padaka, full-stack web developer in South Jakarta, Indonesia.")
+                    .description("Gusti Padaka, business development & web developer in South Jakarta, Indonesia.")
                     .canonical()
                     .og_type(OgType::Website)
                     .og_site_name(&config.app.name)
+                    .og_image(
+                        OgImage::new("/images/og.png")
+                            .alt("Gusti Padaka, business development & web developer")
+                            .size(1200, 630),
+                    )
                     .twitter_card(TwitterCard::SummaryLargeImage)
                     .theme_color("#1a4be0"),
             );

@@ -14,7 +14,7 @@ pub async fn show() -> laravel::Result<Page> {
     head::merge(
         Head::new()
             .exact_title(format!("{} · {}", profile.name, profile.role))
-            .description(&profile.tagline)
+            .description(format!("{} in {}. {}", profile.role, profile.location, profile.tagline))
             .schema(
                 Person::new()
                     .name(&profile.name)

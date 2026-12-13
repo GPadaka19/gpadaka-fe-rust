@@ -29,7 +29,12 @@ async fn the_home_page_is_ready_for_search_engines(app: Application) {
         .assert_head()
         .title("Gusti Padaka · Business development & web developer")
         .meta("og:type", "website")
-        .has("description")
+        .meta(
+            "description",
+            "Business development & web developer in South Jakarta, Indonesia. \
+             I connect what a product can do with the people who need it, and I can build it too.",
+        )
+        .has("og:image")
         .has("canonical")
         .schema("Person")
         .missing("robots");
