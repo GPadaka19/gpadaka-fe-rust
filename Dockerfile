@@ -5,8 +5,7 @@ FROM node:24-trixie-slim AS assets
 WORKDIR /app
 RUN npm install --global pnpm@12.29.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# Cache ids are this project's own: BuildKit shares a cache id across every build on the host, and the VPS's
-# shared `pnpm` store, written by another project's older pnpm, made pnpm 12 die with a bus error.
+# Cache ids are this project's own, since BuildKit shares a cache id with every other build on the host.
 RUN --mount=type=cache,id=gpadaka-pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY vite.config.ts tsconfig.json ./
 COPY resources ./resources
@@ -31,7 +30,7 @@ RUN --mount=type=cache,id=gpadaka-cargo-registry,target=/usr/local/cargo/registr
 # Runtime: the binary serves HTTP, Node runs the SSR server beside it.
 FROM node:24-trixie-slim
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends ca-certificates tini \
+    && apt-get install --yes --no-install-recommends ca-certificates tini curl \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV APP_ENV=production \
@@ -50,6 +49,7 @@ COPY --from=server /usr/local/bin/gpadaka ./gpadaka
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 USER node
 EXPOSE 8000
+# Coolify's own health check runs curl or wget inside the container, so the image carries curl.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD node -e "fetch('http://127.0.0.1:8000/up').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+    CMD curl --fail --silent --output /dev/null http://127.0.0.1:8000/up
 ENTRYPOINT ["tini", "--", "entrypoint"]
