@@ -23,12 +23,12 @@ pub struct CvRequestForm {
     #[transform(lowercase)]
     #[validate(required, email, max_length(255))]
     pub email: String,
-    #[validate(max_length(150))]
-    pub organization: Option<String>,
+    #[validate(required, max_length(150))]
+    pub organization: String,
     #[validate(required, one_of("hiring", "freelance", "collaboration", "event", "other"))]
     pub purpose: String,
-    #[validate(max_length(1000))]
-    pub message: Option<String>,
+    #[validate(required, max_length(1000))]
+    pub message: String,
     /// The token the Turnstile widget gives the visitor.
     #[fill(skip)]
     pub turnstile: Option<String>,

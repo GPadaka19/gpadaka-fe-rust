@@ -15,7 +15,7 @@ async fn a_project_has_its_own_page(app: Application) {
         })
         .equals("previous.slug", "shift-master")
         .equals("next.slug", "certify-nft")
-        .equals("profile.email", "gustipadaka19@gmail.com");
+        .equals("profile.email", "hello@gpadaka.com");
 }
 
 #[laravel::test]
