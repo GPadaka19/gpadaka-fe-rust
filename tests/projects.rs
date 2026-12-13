@@ -173,7 +173,7 @@ async fn a_project_without_tags_or_a_screenshot_still_has_a_page(app: Applicatio
     app.get("/projects/shift-master")
         .await
         .assert_head()
-        .missing("og:image")
+        .meta("og:image:alt", "Gusti Padaka, business development & web developer")
         .schema("CreativeWork");
 
     Ok(())
