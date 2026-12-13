@@ -19,6 +19,22 @@ async fn a_project_has_its_own_page(app: Application) {
 }
 
 #[laravel::test]
+async fn a_project_shows_its_screenshots(app: Application) {
+    app.get("/projects/laborlex-ai")
+        .await
+        .assert_inertia()
+        .equals("project.image", "/images/projects/laborlex.webp")
+        .equals("project.gallery.0", "/images/projects/laborlex-contract.webp")
+        .equals("project.gallery.1", "/images/projects/laborlex-home.webp");
+
+    app.get("/projects/shift-master")
+        .await
+        .assert_inertia()
+        .equals("project.image", "/images/projects/shiftmaster.webp")
+        .equals("project.gallery.0", "/images/projects/shiftmaster-roster.webp");
+}
+
+#[laravel::test]
 async fn the_first_and_last_projects_link_one_way(app: Application) {
     app.get("/projects/shift-master")
         .await

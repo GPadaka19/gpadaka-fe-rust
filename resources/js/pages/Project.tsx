@@ -63,7 +63,7 @@ export default function Project({ profile, project, previous, next }: ProjectPag
                                 alt={`Screenshot of ${project.name}`}
                                 width={1710}
                                 height={1112}
-                                className="aspect-[1710/1112] w-full border border-line bg-surface object-cover object-top"
+                                className="h-auto w-full border border-line bg-surface"
                             />
                         </a>
                     ) : (
@@ -102,7 +102,7 @@ export default function Project({ profile, project, previous, next }: ProjectPag
                                                 width={1710}
                                                 height={1112}
                                                 loading="lazy"
-                                                className="aspect-[1710/1112] w-full border border-line bg-surface object-cover object-top"
+                                                className="h-auto w-full border border-line bg-surface"
                                             />
                                         </a>
                                     </li>
