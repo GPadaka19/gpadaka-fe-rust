@@ -173,7 +173,7 @@ async fn the_form_is_validated_before_the_bot_check(app: Application) -> laravel
             ("turnstile", "token"),
         ])
         .await
-        .assert_redirect_back_with_errors(&["name", "email", "purpose"]);
+        .assert_redirect_back_with_errors(&["name", "email", "organization", "purpose", "message"]);
 
     http.assert_sent_count(0);
 

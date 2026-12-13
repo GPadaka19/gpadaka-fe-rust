@@ -157,10 +157,16 @@ function RequestForm({ siteKey, purposes }: { siteKey: string; purposes: CvPage[
                 </Field>
             </div>
 
-            <Field id="organization" label="Company or organization" error={form.errors.organization} hint="Optional.">
+            <Field
+                id="organization"
+                label="Company or organization"
+                error={form.errors.organization}
+                hint="On your own? Write “Independent”."
+            >
                 <TextInput
                     id="organization"
                     autoComplete="organization"
+                    required
                     value={form.data.organization}
                     onChange={(event) => {
                         form.setData('organization', event.target.value);
@@ -207,9 +213,10 @@ function RequestForm({ siteKey, purposes }: { siteKey: string; purposes: CvPage[
                 )}
             </fieldset>
 
-            <Field id="message" label="Anything you'd like me to know?" error={form.errors.message} hint="Optional.">
+            <Field id="message" label="What do you have in mind?" error={form.errors.message}>
                 <TextArea
                     id="message"
+                    required
                     rows={4}
                     value={form.data.message}
                     onChange={(event) => {
@@ -217,7 +224,6 @@ function RequestForm({ siteKey, purposes }: { siteKey: string; purposes: CvPage[
                         form.clearErrors('message');
                     }}
                     error={form.errors.message}
-                    hasHint
                 />
             </Field>
 
