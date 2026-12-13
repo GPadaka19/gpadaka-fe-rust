@@ -118,7 +118,7 @@ async fn the_profile_is_updated(app: Application) -> laravel::Result<()> {
             ("name", "Gusti Padaka"),
             ("role", "Software engineer"),
             ("tagline", "A new tagline."),
-            ("location", "Yogyakarta, Indonesia"),
+            ("location", "South Jakarta, Indonesia"),
             ("email", "gustipadaka19@gmail.com"),
             ("github_url", "https://github.com/GPadaka19"),
             ("linkedin_url", "https://www.linkedin.com/in/gustipadaka"),

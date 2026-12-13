@@ -13,7 +13,7 @@ pub async fn migrate(_tx: &mut Transaction<'_>) -> laravel::Result<()> {
             name: "Gusti Padaka",
             role: "Full-stack web developer",
             tagline: "I build web apps end to end, from the interface people click to the server it runs on.",
-            location: "Yogyakarta, Indonesia",
+            location: "South Jakarta, Indonesia",
             email: "gustipadaka19@gmail.com",
             github_url: "https://github.com/GPadaka19",
             linkedin_url: "https://www.linkedin.com/in/gustipadaka",
