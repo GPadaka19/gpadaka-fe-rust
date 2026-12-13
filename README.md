@@ -68,11 +68,10 @@ Deploy dengan build pack **Dockerfile**, port **8000**, health check path `/up`.
 ```ini
 APP_KEY=base64:...               # buat sekali: ./gpadaka key:generate --show, jangan pakai kunci laptop
 APP_URL=https://gpadaka.com
-APP_NAME="Gusti Padaka"
 DATABASE_URL=postgres://user:password@host:5432/gpadaka
 ```
 
-`APP_ENV=production`, `APP_DEBUG=false`, `INERTIA_SSR=true`, dan `SERVER_HOST=0.0.0.0` sudah diatur di image.
+`APP_ENV=production`, `APP_DEBUG=false`, `INERTIA_SSR=true`, dan `SERVER_HOST=0.0.0.0` sudah diatur di image. `APP_NAME` tidak wajib: tanpa variabel itu, nama situs di judul halaman tetap "Gusti Padaka" (`src/config/app.rs`).
 
 Screenshot yang di-upload dari admin disimpan di `/app/storage/app/public`. Pasang **persistent storage** Coolify di path itu, kalau tidak, file-nya hilang setiap deploy.
 
