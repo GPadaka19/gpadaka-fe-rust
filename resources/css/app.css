@@ -26,8 +26,9 @@
 }
 
 @layer base {
-    html {
-        scroll-behavior: smooth;
+    /* Sections that receive focus from an in-page link (useSmoothAnchors) need no ring of their own. */
+    [tabindex='-1']:focus-visible {
+        outline: none;
     }
 
     body {
@@ -40,5 +41,123 @@
 
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-accent;
+    }
+}
+
+/* A project's write-up, rendered from Markdown on the server. */
+@layer components {
+    .prose-body {
+        display: flex;
+        max-width: 680px;
+        flex-direction: column;
+        gap: 1.25rem;
+        font-size: 17px;
+        line-height: 1.75;
+        color: var(--color-muted);
+    }
+
+    .prose-body > p:first-child {
+        font-size: 1.375rem;
+        line-height: 1.5;
+        letter-spacing: -0.015em;
+        color: var(--color-ink);
+    }
+
+    .prose-body :is(h2, h3, h4) {
+        margin-top: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--color-ink);
+    }
+
+    .prose-body h2 {
+        font-size: 1.5rem;
+    }
+
+    .prose-body :is(h3, h4) {
+        font-size: 1.125rem;
+    }
+
+    .prose-body strong {
+        font-weight: 600;
+        color: var(--color-ink);
+    }
+
+    .prose-body a {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .prose-body ul {
+        padding-left: 1.25rem;
+        list-style: square;
+    }
+
+    .prose-body ol {
+        padding-left: 1.25rem;
+        list-style: decimal;
+    }
+
+    .prose-body li + li {
+        margin-top: 0.5rem;
+    }
+
+    .prose-body li::marker {
+        color: var(--color-accent);
+    }
+
+    .prose-body code {
+        background: var(--color-surface);
+        padding: 0.1em 0.35em;
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        color: var(--color-ink);
+    }
+
+    .prose-body pre {
+        overflow-x: auto;
+        background: var(--color-night);
+        padding: 1rem 1.25rem;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .prose-body pre code {
+        background: none;
+        padding: 0;
+        color: #f4f4f4;
+    }
+
+    .prose-body blockquote {
+        border-left: 2px solid var(--color-accent);
+        padding-left: 1rem;
+        color: var(--color-ink);
+    }
+
+    .prose-body img {
+        max-width: 100%;
+        border: 1px solid var(--color-line);
+    }
+
+    .prose-body hr {
+        border-color: var(--color-line);
+    }
+
+    .prose-body table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+    }
+
+    .prose-body :is(th, td) {
+        border-bottom: 1px solid var(--color-line);
+        padding: 0.5rem 0.75rem 0.5rem 0;
+        text-align: left;
+    }
+
+    .prose-body th {
+        font-weight: 600;
+        color: var(--color-ink);
     }
 }

@@ -12,6 +12,7 @@ export default function ProjectForm({ project }: { project: Project | null }) {
         slug: project?.slug ?? '',
         name: project?.name ?? '',
         summary: project?.summary ?? '',
+        description: project?.description ?? '',
         tags: project?.tags.join(', ') ?? '',
         url: project?.url ?? '',
         repo_url: project?.repo_url ?? '',
@@ -62,6 +63,22 @@ export default function ProjectForm({ project }: { project: Project | null }) {
                         value={form.data.summary}
                         onChange={(event) => form.setData('summary', event.target.value)}
                         error={form.errors.summary}
+                    />
+                </Field>
+                <Field
+                    id="description"
+                    label="Write-up"
+                    error={form.errors.description}
+                    hint="Optional. Shown on the project's page, in Markdown: ## for a heading, - for a list, [text](https://…) for a link. Leave a blank line between paragraphs."
+                >
+                    <TextArea
+                        id="description"
+                        rows={12}
+                        value={form.data.description}
+                        onChange={(event) => form.setData('description', event.target.value)}
+                        error={form.errors.description}
+                        hasHint
+                        className="font-mono text-sm"
                     />
                 </Field>
                 <Field id="tags" label="Tags" error={form.errors.tags} hint="Separate tags with commas.">

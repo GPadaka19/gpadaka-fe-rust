@@ -38,6 +38,12 @@ export default function Projects({ projects }: { projects: Project[] }) {
                                 </div>
                             </div>
                             <div className="flex items-center">
+                                <a
+                                    href={`/projects/${project.slug}`}
+                                    className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-muted hover:text-ink hover:underline hover:underline-offset-4"
+                                >
+                                    View
+                                </a>
                                 <EditLink href={`/admin/projects/${project.id}/edit`} />
                                 <DeleteButton url={`/admin/projects/${project.id}`} name={project.name} />
                             </div>

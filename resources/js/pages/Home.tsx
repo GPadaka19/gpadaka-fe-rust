@@ -1,6 +1,17 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-import { ArrowUpRightIcon, GitHubIcon, LinkedInIcon, MailIcon, SectionHeading, Tags } from '../components/site';
+import {
+    ArrowUpRightIcon,
+    GitHubIcon,
+    LinkedInIcon,
+    MailIcon,
+    SectionHeading,
+    SiteFooter,
+    SiteHeader,
+    Tags,
+    useSmoothAnchors,
+} from '../components/site';
 import type { Portfolio } from '../types/portfolio';
 
 const sections = [
@@ -43,6 +54,7 @@ const sectionIds = sections.map((section) => section.id);
 
 export default function Home({ profile, focus, experiences, projects, achievements }: Portfolio) {
     const active = useActiveSection(sectionIds);
+    useSmoothAnchors();
 
     return (
         <>
@@ -53,33 +65,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                 Skip to content
             </a>
 
-            <header className="border-b border-line">
-                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5 sm:px-8">
-                    <a href="#top" className="flex items-center gap-2.5 py-2 text-[17px] font-semibold">
-                        <span className="flex size-[30px] items-center justify-center bg-accent font-mono text-[13px] font-medium text-white">
-                            gp
-                        </span>
-                        gpadaka
-                    </a>
-                    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-7 text-[15px]">
-                        <a href="#about" className="py-3 hover:underline hover:underline-offset-4">
-                            About
-                        </a>
-                        <a href="#projects" className="py-3 hover:underline hover:underline-offset-4">
-                            Projects
-                        </a>
-                        <a href="#contact" className="py-3 hover:underline hover:underline-offset-4">
-                            Contact
-                        </a>
-                        <a
-                            href={profile.resume_url ?? profile.linkedin_url}
-                            className="bg-accent-soft px-[18px] py-3 font-medium text-accent hover:bg-accent hover:text-white"
-                        >
-                            Résumé
-                        </a>
-                    </nav>
-                </div>
-            </header>
+            <SiteHeader profile={profile} onHome />
 
             <main
                 id="top"
@@ -193,7 +179,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                             {projects.map((project) => (
                                 <li
                                     key={project.id}
-                                    className="group flex flex-col gap-4 p-6 transition-colors hover:bg-surface sm:flex-row sm:gap-7"
+                                    className="group relative flex flex-col gap-4 p-6 transition-colors hover:bg-surface sm:flex-row sm:gap-7"
                                 >
                                     {project.image ? (
                                         <img
@@ -202,7 +188,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                                             width={200}
                                             height={125}
                                             loading="lazy"
-                                            className="aspect-[16/10] w-full border border-line bg-surface object-cover sm:w-[200px] sm:shrink-0"
+                                            className="aspect-[16/10] w-full border border-line bg-surface object-cover object-top sm:w-[200px] sm:shrink-0"
                                         />
                                     ) : (
                                         <div
@@ -214,27 +200,38 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                                     )}
                                     <div className="flex min-w-0 flex-col gap-2.5">
                                         <h3 className="text-[17px] font-semibold group-hover:text-accent">
-                                            {project.url ? (
-                                                <a
-                                                    href={project.url}
-                                                    className="inline-flex items-center gap-1 hover:underline hover:underline-offset-4"
-                                                >
-                                                    {project.name}
-                                                    <ArrowUpRightIcon />
-                                                </a>
-                                            ) : (
-                                                project.name
-                                            )}
+                                            {/* The link's ::after covers the whole card, so the card is one big link... */}
+                                            <Link
+                                                href={`/projects/${project.slug}`}
+                                                className="after:absolute after:inset-0"
+                                            >
+                                                {project.name}
+                                            </Link>
                                         </h3>
                                         <p className="text-[15px] leading-relaxed text-muted">{project.summary}</p>
                                         <Tags items={project.tags} />
-                                        {project.repo_url && (
-                                            <a
-                                                href={project.repo_url}
-                                                className="self-start py-1 font-mono text-xs text-subtle hover:text-accent"
-                                            >
-                                                Source on GitHub
-                                            </a>
+                                        {(project.url || project.repo_url) && (
+                                            // ...while these links sit above it.
+                                            <div className="relative z-10 flex flex-wrap gap-x-5 self-start font-mono text-xs">
+                                                {project.url && (
+                                                    <a
+                                                        href={project.url}
+                                                        className="inline-flex items-center gap-1 py-1.5 text-subtle hover:text-accent"
+                                                    >
+                                                        Live site
+                                                        <ArrowUpRightIcon width={14} height={14} />
+                                                    </a>
+                                                )}
+                                                {project.repo_url && (
+                                                    <a
+                                                        href={project.repo_url}
+                                                        className="inline-flex items-center gap-1 py-1.5 text-subtle hover:text-accent"
+                                                    >
+                                                        Source
+                                                        <ArrowUpRightIcon width={14} height={14} />
+                                                    </a>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                 </li>
@@ -261,35 +258,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                 </div>
             </main>
 
-            <footer id="contact" className="bg-night text-[#f4f4f4]">
-                <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 pt-24 pb-10 sm:px-8">
-                    <p className="font-mono text-[13px] tracking-[0.08em] text-[#999] uppercase">05 / Contact</p>
-                    <h2 className="max-w-[820px] text-[44px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-[64px]">
-                        Have something to build? Let&apos;s talk.
-                    </h2>
-                    <a
-                        href={`mailto:${profile.email}`}
-                        className="flex items-center gap-3 self-start bg-white px-[22px] py-4 text-lg font-medium text-ink hover:bg-accent hover:text-white"
-                    >
-                        {profile.email}
-                        <span aria-hidden="true">→</span>
-                    </a>
-                    <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-night-line pt-6">
-                        <span className="font-mono text-xs text-[#999]">© 2026 {profile.name} · Yogyakarta</span>
-                        <div className="flex gap-6 text-sm">
-                            <a href={profile.github_url} className="hover:underline hover:underline-offset-4">
-                                GitHub
-                            </a>
-                            <a href={profile.linkedin_url} className="hover:underline hover:underline-offset-4">
-                                LinkedIn
-                            </a>
-                            <a href="#top" className="hover:underline hover:underline-offset-4">
-                                Back to top ↑
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </footer>
+            <SiteFooter profile={profile} label="05 / Contact" />
         </>
     );
 }

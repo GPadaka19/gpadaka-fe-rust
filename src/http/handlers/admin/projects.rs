@@ -19,6 +19,8 @@ pub struct ProjectForm {
     pub name: String,
     #[validate(required, max_length(1000))]
     pub summary: String,
+    #[validate(max_length(20000))]
+    pub description: Option<String>,
     #[fill(skip)]
     #[validate(max_length(500))]
     pub tags: Option<String>,

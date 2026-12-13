@@ -8,6 +8,7 @@ use crate::models::{Achievement, Experience, FocusArea, Profile, Project};
 pub async fn show() -> laravel::Result<Page> {
     let profile = Profile::current().await?;
     let experiences = Experience::latest_first().await?;
+    let projects = Project::ordered().await?;
     let achievements = Achievement::latest_first().await?;
 
     head::merge(
@@ -30,7 +31,7 @@ pub async fn show() -> laravel::Result<Page> {
             profile => ProfileProps::from(&profile),
             focus => FocusArea::ordered().await?,
             experiences => experiences.iter().map(ExperienceProps::from).collect::<Vec<_>>(),
-            projects => Project::ordered().await?,
+            projects => projects.iter().map(ProjectCard::from).collect::<Vec<_>>(),
             achievements => achievements.iter().map(AchievementProps::from).collect::<Vec<_>>(),
         },
     ))
@@ -101,6 +102,34 @@ impl<'a> From<&'a Achievement> for AchievementProps<'a> {
             id: achievement.id,
             date: achievement.achieved_on.strftime("%b %Y").to_string(),
             title: &achievement.title,
+        }
+    }
+}
+
+/// A project's card on the home page, without the write-up that only its own page shows...
+#[derive(Serialize)]
+struct ProjectCard<'a> {
+    id: u64,
+    slug: &'a str,
+    name: &'a str,
+    summary: &'a str,
+    tags: &'a [String],
+    url: Option<&'a str>,
+    repo_url: Option<&'a str>,
+    image: Option<&'a str>,
+}
+
+impl<'a> From<&'a Project> for ProjectCard<'a> {
+    fn from(project: &'a Project) -> Self {
+        Self {
+            id: project.id,
+            slug: &project.slug,
+            name: &project.name,
+            summary: &project.summary,
+            tags: &project.tags,
+            url: project.url.as_deref(),
+            repo_url: project.repo_url.as_deref(),
+            image: project.image.as_deref(),
         }
     }
 }

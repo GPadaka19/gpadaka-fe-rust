@@ -36,6 +36,9 @@ Buka http://127.0.0.1:8000, dan halaman admin di http://127.0.0.1:8000/admin. Pe
 |---|---|
 | Route | `src/routes/web.rs` |
 | Halaman beranda (handler, meta SEO, JSON-LD `Person`) | `src/http/handlers/home.rs` |
+| Halaman proyek `/projects/{slug}` (meta SEO, gambar OG, JSON-LD `CreativeWork` dan breadcrumb) | `src/http/handlers/project.rs`, `resources/js/pages/Project.tsx` |
+| Tulisan proyek, Markdown yang diubah ke HTML di server | `Project::description_html` di `src/models/project.rs` |
+| `/sitemap.xml` dan `/robots.txt` | `src/http/handlers/seo.rs` |
 | Isi portofolio (profil, pengalaman, proyek, prestasi, bidang fokus) | tabel database, model di `src/models/` |
 | Isi awal saat database masih kosong | `database/migrations/2026_12_13_100100_insert_initial_portfolio.rs` |
 | Halaman admin: login dan CRUD | `src/http/handlers/admin/`, `resources/js/pages/admin/` |
@@ -65,11 +68,10 @@ Deploy dengan build pack **Dockerfile**, port **8000**, health check path `/up`.
 ```ini
 APP_KEY=base64:...               # buat sekali: ./gpadaka key:generate --show, jangan pakai kunci laptop
 APP_URL=https://gpadaka.com
-APP_NAME="Gusti Padaka"
 DATABASE_URL=postgres://user:password@host:5432/gpadaka
 ```
 
-`APP_ENV=production`, `APP_DEBUG=false`, `INERTIA_SSR=true`, dan `SERVER_HOST=0.0.0.0` sudah diatur di image.
+`APP_ENV=production`, `APP_DEBUG=false`, `INERTIA_SSR=true`, dan `SERVER_HOST=0.0.0.0` sudah diatur di image. `APP_NAME` tidak wajib: tanpa variabel itu, nama situs di judul halaman tetap "Gusti Padaka" (`src/config/app.rs`).
 
 Screenshot yang di-upload dari admin disimpan di `/app/storage/app/public`. Pasang **persistent storage** Coolify di path itu, kalau tidak, file-nya hilang setiap deploy.
 

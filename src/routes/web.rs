@@ -5,10 +5,13 @@ use laravel::prelude::*;
 use laravel::routing::{Action, resource};
 
 use crate::http::handlers::admin::{achievements, dashboard, experiences, focus_areas, profile, projects, sessions};
-use crate::http::handlers::home;
+use crate::http::handlers::{home, project, seo};
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
+    route.get("/projects/{project:slug}", project::show);
+    route.get("/robots.txt", seo::robots);
+    route.get("/sitemap.xml", seo::sitemap);
 
     route
         .with_head(Head::new().hidden_from_robots().title_template("%s · Admin"))
