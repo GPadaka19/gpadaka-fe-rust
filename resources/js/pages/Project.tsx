@@ -86,6 +86,31 @@ export default function Project({ profile, project, previous, next }: ProjectPag
                         </section>
                     )}
 
+                    {project.gallery.length > 0 && (
+                        <section>
+                            <SectionHeading number={project.description_html ? '02' : '01'}>Screenshots</SectionHeading>
+                            <ul className="grid gap-4 sm:grid-cols-2">
+                                {project.gallery.map((screenshot, index) => (
+                                    <li key={screenshot}>
+                                        <a
+                                            href={screenshot}
+                                            aria-label={`Open screenshot ${index + 1} of ${project.name} full size`}
+                                        >
+                                            <img
+                                                src={screenshot}
+                                                alt={`Screenshot ${index + 1} of ${project.name}`}
+                                                width={1710}
+                                                height={1112}
+                                                loading="lazy"
+                                                className="aspect-[1710/1112] w-full border border-line bg-surface object-cover object-top"
+                                            />
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
                     {(previous || next) && (
                         <nav
                             aria-label="More projects"

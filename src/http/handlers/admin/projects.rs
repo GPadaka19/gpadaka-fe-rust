@@ -36,6 +36,13 @@ pub struct ProjectForm {
     #[fill(skip)]
     #[serde(default)]
     pub remove_image: bool,
+    #[fill(skip)]
+    #[serde(default)]
+    #[validate(max_items(10), image, max_kilobytes(4096))]
+    pub gallery_files: Vec<UploadedFile>,
+    #[fill(skip)]
+    #[serde(default)]
+    pub remove_gallery: Vec<String>,
 }
 
 impl ValidatesRequest for ProjectForm {
@@ -78,6 +85,7 @@ pub async fn store(Valid(input): Valid<ProjectForm>) -> laravel::Result<Redirect
     create!(Project {
         tags: Json(split_tags(input.tags.as_deref())),
         image,
+        gallery: Json(store_images(&input.gallery_files).await?),
         ..&input
     })
     .await?;
@@ -100,15 +108,26 @@ pub async fn update(mut project: Project, Valid(input): Valid<ProjectForm>) -> l
         None => previous.clone(),
     };
 
+    let (removed, mut gallery): (Vec<_>, Vec<_>) = project
+        .gallery
+        .iter()
+        .cloned()
+        .partition(|screenshot| input.remove_gallery.contains(screenshot));
+    gallery.extend(store_images(&input.gallery_files).await?);
+
     update!(project {
         tags: Json(split_tags(input.tags.as_deref())),
         image: image.clone(),
+        gallery: Json(gallery),
         ..&input
     })
     .await?;
 
     if previous != image {
         delete_image(previous.as_deref()).await?;
+    }
+    for screenshot in &removed {
+        delete_image(Some(screenshot)).await?;
     }
 
     inertia::flash("toast", "Project saved.")?;
@@ -117,9 +136,13 @@ pub async fn update(mut project: Project, Valid(input): Valid<ProjectForm>) -> l
 
 pub async fn destroy(project: Project) -> laravel::Result<Redirect> {
     let image = project.image.clone();
+    let gallery = project.gallery.clone();
 
     project.delete().await?;
     delete_image(image.as_deref()).await?;
+    for screenshot in gallery.iter() {
+        delete_image(Some(screenshot)).await?;
+    }
 
     inertia::flash("toast", "Project deleted.")?;
     Ok(redirect!(index))
@@ -130,6 +153,15 @@ async fn store_image(file: &UploadedFile) -> laravel::Result<String> {
     let path = file.store("projects").disk("public").await?;
 
     Ok(format!("/storage/{path}"))
+}
+
+async fn store_images(files: &[UploadedFile]) -> laravel::Result<Vec<String>> {
+    let mut paths = Vec::with_capacity(files.len());
+    for file in files {
+        paths.push(store_image(file).await?);
+    }
+
+    Ok(paths)
 }
 
 /// Only uploaded images are deleted; the launch screenshots under public/images ship with the code...

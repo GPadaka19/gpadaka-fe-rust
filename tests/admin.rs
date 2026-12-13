@@ -318,6 +318,56 @@ async fn a_project_is_added_with_a_screenshot(app: Application) -> laravel::Resu
 }
 
 #[laravel::test]
+async fn a_project_gets_more_screenshots_and_loses_one(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("public")?;
+    let user = admin().await?;
+    let project = Project::query()
+        .filter(Project::slug.eq("fintrack"))
+        .first_or_fail()
+        .await?;
+    let form = [
+        ("_method", "put"),
+        ("slug", "fintrack"),
+        ("name", "Fintrack"),
+        ("summary", "Personal finance PWA."),
+        ("tags", ""),
+        ("position", "3"),
+    ];
+
+    app.post(format!("/admin/projects/{}", project.id))
+        .acting_as(&user)
+        .attach("gallery_files[]", Attachment::fake_image("dashboard.png", 1280, 800))
+        .attach("gallery_files[]", Attachment::fake_image("budgets.png", 1280, 800))
+        .form(form)
+        .await
+        .assert_redirect_to("/admin/projects");
+
+    let project = Project::find(project.id).await?.expect("the project still exists");
+    assert_eq!(project.gallery.len(), 2);
+    let (first, second) = (project.gallery[0].clone(), project.gallery[1].clone());
+    disk.assert_exists(first.trim_start_matches("/storage/")).await;
+    assert_eq!(project.image.as_deref(), Some("/images/projects/fintrack.webp"));
+
+    app.get("/projects/fintrack")
+        .await
+        .assert_inertia()
+        .equals("project.gallery", json!([first, second]));
+
+    app.post(format!("/admin/projects/{}", project.id))
+        .acting_as(&user)
+        .form([form.as_slice(), &[("remove_gallery[]", first.as_str())]].concat())
+        .await
+        .assert_redirect_to("/admin/projects");
+
+    let project = Project::find(project.id).await?.expect("the project still exists");
+    assert_eq!(project.gallery.as_slice(), std::slice::from_ref(&second));
+    disk.assert_missing(first.trim_start_matches("/storage/")).await;
+    disk.assert_exists(second.trim_start_matches("/storage/")).await;
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn project_slugs_are_unique(app: Application) -> laravel::Result<()> {
     let user = admin().await?;
 

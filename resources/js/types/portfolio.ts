@@ -46,6 +46,7 @@ export interface Project {
     url: string | null;
     repo_url: string | null;
     image: string | null;
+    gallery: string[];
     position: number;
 }
 
@@ -60,7 +61,7 @@ export interface Portfolio {
     profile: Omit<Profile, 'id' | 'about'> & { about: string[]; cv_available: boolean };
     focus: FocusArea[];
     experiences: { id: number; period: string; role: string; organization: string; summary: string; tags: string[] }[];
-    projects: Omit<Project, 'description' | 'position'>[];
+    projects: Omit<Project, 'description' | 'position' | 'gallery'>[];
     achievements: { id: number; date: string; title: string }[];
 }
 
