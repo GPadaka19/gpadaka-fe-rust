@@ -30,7 +30,7 @@ async fn a_project_shows_its_screenshots(app: Application) {
     app.get("/projects/shift-master")
         .await
         .assert_inertia()
-        .equals("project.image", "/images/projects/shiftmaster.webp")
+        .equals("project.image", "/images/projects/shiftmaster-jadwal.webp")
         .equals("project.gallery.0", "/images/projects/shiftmaster-roster.webp");
 }
 
