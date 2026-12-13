@@ -25,7 +25,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_head(|head, config| {
             head.defaults(
                 Head::new()
-                    .description("Gusti Padaka, full-stack web developer in Yogyakarta, Indonesia.")
+                    .description("Gusti Padaka, full-stack web developer in South Jakarta, Indonesia.")
                     .canonical()
                     .og_type(OgType::Website)
                     .og_site_name(&config.app.name)

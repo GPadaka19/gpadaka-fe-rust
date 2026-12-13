@@ -216,7 +216,7 @@ export function SiteFooter({ profile, label }: { profile: Contact; label: string
                     <span aria-hidden="true">→</span>
                 </a>
                 <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-night-line pt-6">
-                    <span className="font-mono text-xs text-[#999]">© 2026 {profile.name} · Yogyakarta</span>
+                    <span className="font-mono text-xs text-[#999]">© 2026 {profile.name} · South Jakarta</span>
                     <div className="flex gap-6 text-sm">
                         <a href={profile.github_url} className="hover:underline hover:underline-offset-4">
                             GitHub
