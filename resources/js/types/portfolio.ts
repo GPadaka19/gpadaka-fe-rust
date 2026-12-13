@@ -1,48 +1,64 @@
-// Mirrors the structs in src/content.rs that the home handler sends as props.
+// The shapes the Rust handlers send: models serialize with their column names.
+
+export interface SharedProps {
+    name: string;
+    user: { name: string; email: string } | null;
+    [key: string]: unknown;
+}
 
 export interface Profile {
+    id: number;
     name: string;
     role: string;
     tagline: string;
     location: string;
     email: string;
-    github: string;
-    linkedin: string;
-    about: string[];
+    github_url: string;
+    linkedin_url: string;
+    resume_url: string | null;
+    about: string;
 }
 
-export interface Focus {
+export interface FocusArea {
+    id: number;
     title: string;
     description: string;
+    position: number;
 }
 
 export interface Experience {
-    period: string;
+    id: number;
     role: string;
     organization: string;
     summary: string;
     tags: string[];
+    started_on: string;
+    ended_on: string | null;
 }
 
 export interface Project {
+    id: number;
     slug: string;
     name: string;
     summary: string;
     tags: string[];
     url: string | null;
-    repo: string | null;
-    image: string;
+    repo_url: string | null;
+    image: string | null;
+    position: number;
 }
 
 export interface Achievement {
-    date: string;
+    id: number;
     title: string;
+    achieved_on: string;
 }
 
+// The home page gets display-ready versions of some of them (src/http/handlers/home.rs).
 export interface Portfolio {
-    profile: Profile;
-    focus: Focus[];
-    experiences: Experience[];
+    profile: Omit<Profile, 'id' | 'about'> & { about: string[] };
+    focus: FocusArea[];
+    experiences: { id: number; period: string; role: string; organization: string; summary: string; tags: string[] }[];
     projects: Project[];
-    achievements: Achievement[];
+    achievements: { id: number; date: string; title: string }[];
 }

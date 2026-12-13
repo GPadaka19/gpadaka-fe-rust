@@ -16,3 +16,4 @@ compose.yaml
 Dockerfile
 *.log
 .DS_Store
+storage/app/public

@@ -7,6 +7,8 @@ async fn the_home_page_shows_the_portfolio(app: Application) {
         .assert_inertia()
         .component("Home")
         .equals("profile.name", "Gusti Padaka")
+        .equals("experiences.0.period", "Oct 2025 — Now")
+        .equals("achievements.2.date", "Jul 2020")
         .has_count("experiences", 4)
         .has_count("projects", 4)
         .has_count("achievements", 3);

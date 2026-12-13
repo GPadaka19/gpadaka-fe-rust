@@ -72,7 +72,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                             Contact
                         </a>
                         <a
-                            href={profile.linkedin}
+                            href={profile.resume_url ?? profile.linkedin_url}
                             className="bg-accent-soft px-[18px] py-3 font-medium text-accent hover:bg-accent hover:text-white"
                         >
                             Résumé
@@ -120,14 +120,14 @@ export default function Home({ profile, focus, experiences, projects, achievemen
 
                     <div className="mt-2 flex gap-2">
                         <a
-                            href={profile.github}
+                            href={profile.github_url}
                             aria-label="GitHub"
                             className="flex size-11 items-center justify-center bg-surface hover:bg-surface-strong"
                         >
                             <GitHubIcon />
                         </a>
                         <a
-                            href={profile.linkedin}
+                            href={profile.linkedin_url}
                             aria-label="LinkedIn"
                             className="flex size-11 items-center justify-center bg-surface hover:bg-surface-strong"
                         >
@@ -155,7 +155,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                             ))}
                             <ul className="mt-2 grid gap-0.5 sm:grid-cols-2">
                                 {focus.map((item) => (
-                                    <li key={item.title} className="flex flex-col gap-2 bg-surface p-[22px]">
+                                    <li key={item.id} className="flex flex-col gap-2 bg-surface p-[22px]">
                                         <span className="font-semibold">{item.title}</span>
                                         <span className="text-sm leading-[1.55] text-subtle">{item.description}</span>
                                     </li>
@@ -169,7 +169,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         <ol className="flex flex-col gap-2">
                             {experiences.map((experience) => (
                                 <li
-                                    key={`${experience.role}-${experience.organization}`}
+                                    key={experience.id}
                                     className="group flex flex-col gap-2 p-6 transition-colors hover:bg-surface sm:flex-row sm:gap-7"
                                 >
                                     <p className="mt-1 font-mono text-xs text-subtle uppercase sm:w-[150px] sm:shrink-0">
@@ -192,17 +192,26 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         <ul className="flex flex-col gap-2">
                             {projects.map((project) => (
                                 <li
-                                    key={project.slug}
+                                    key={project.id}
                                     className="group flex flex-col gap-4 p-6 transition-colors hover:bg-surface sm:flex-row sm:gap-7"
                                 >
-                                    <img
-                                        src={project.image}
-                                        alt={`Screenshot of ${project.name}`}
-                                        width={200}
-                                        height={125}
-                                        loading="lazy"
-                                        className="aspect-[16/10] w-full border border-line bg-surface object-cover sm:w-[200px] sm:shrink-0"
-                                    />
+                                    {project.image ? (
+                                        <img
+                                            src={project.image}
+                                            alt={`Screenshot of ${project.name}`}
+                                            width={200}
+                                            height={125}
+                                            loading="lazy"
+                                            className="aspect-[16/10] w-full border border-line bg-surface object-cover sm:w-[200px] sm:shrink-0"
+                                        />
+                                    ) : (
+                                        <div
+                                            aria-hidden="true"
+                                            className="flex aspect-[16/10] w-full items-center justify-center bg-surface font-mono text-2xl text-subtle sm:w-[200px] sm:shrink-0"
+                                        >
+                                            {project.name.slice(0, 2).toLowerCase()}
+                                        </div>
+                                    )}
                                     <div className="flex min-w-0 flex-col gap-2.5">
                                         <h3 className="text-[17px] font-semibold group-hover:text-accent">
                                             {project.url ? (
@@ -219,9 +228,9 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                                         </h3>
                                         <p className="text-[15px] leading-relaxed text-muted">{project.summary}</p>
                                         <Tags items={project.tags} />
-                                        {project.repo && (
+                                        {project.repo_url && (
                                             <a
-                                                href={project.repo}
+                                                href={project.repo_url}
                                                 className="self-start py-1 font-mono text-xs text-subtle hover:text-accent"
                                             >
                                                 Source on GitHub
@@ -238,7 +247,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         <ul className="border-b border-line">
                             {achievements.map((achievement) => (
                                 <li
-                                    key={achievement.title}
+                                    key={achievement.id}
                                     className="flex flex-col gap-1 border-t border-line px-6 py-[18px] sm:flex-row sm:gap-7"
                                 >
                                     <span className="pt-[3px] font-mono text-xs text-subtle uppercase sm:w-[150px] sm:shrink-0">
@@ -268,10 +277,10 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                     <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-night-line pt-6">
                         <span className="font-mono text-xs text-[#999]">© 2026 {profile.name} · Yogyakarta</span>
                         <div className="flex gap-6 text-sm">
-                            <a href={profile.github} className="hover:underline hover:underline-offset-4">
+                            <a href={profile.github_url} className="hover:underline hover:underline-offset-4">
                                 GitHub
                             </a>
-                            <a href={profile.linkedin} className="hover:underline hover:underline-offset-4">
+                            <a href={profile.linkedin_url} className="hover:underline hover:underline-offset-4">
                                 LinkedIn
                             </a>
                             <a href="#top" className="hover:underline hover:underline-offset-4">

@@ -12,11 +12,12 @@ Butuh Rust 1.99+, Node 24, pnpm 12, dan PostgreSQL (di laptop ini: Postgres 17 d
 cp .env.example .env
 laravel key:generate             # isi APP_KEY
 pnpm install
-laravel migrate                  # buat tabel di database `gpadaka`
+laravel migrate                  # buat tabel di database `gpadaka`, sekaligus isi awal portofolio
+laravel admin:user               # buat akun admin (email dan password ditanyakan)
 pnpm dev                         # server Rust, queue worker, dan Vite sekaligus
 ```
 
-Buka http://127.0.0.1:8000. Perubahan di `src/` membuat server di-build ulang dan dijalankan lagi; perubahan di `resources/js/` langsung tampil lewat hot reload.
+Buka http://127.0.0.1:8000, dan halaman admin di http://127.0.0.1:8000/admin. Perubahan di `src/` membuat server di-build ulang dan dijalankan lagi; perubahan di `resources/js/` langsung tampil lewat hot reload.
 
 | Perintah | Untuk |
 |---|---|
@@ -27,6 +28,7 @@ Buka http://127.0.0.1:8000. Perubahan di `src/` membuat server di-build ulang da
 | `cargo test` | Test Rust |
 | `cargo clippy --all-targets` / `cargo fmt` | Lint dan format Rust |
 | `laravel route:list` | Daftar route |
+| `laravel admin:user` | Buat akun admin, atau ganti password-nya kalau email sudah ada |
 
 ## Struktur
 
@@ -34,11 +36,15 @@ Buka http://127.0.0.1:8000. Perubahan di `src/` membuat server di-build ulang da
 |---|---|
 | Route | `src/routes/web.rs` |
 | Halaman beranda (handler, meta SEO, JSON-LD `Person`) | `src/http/handlers/home.rs` |
-| Isi portofolio, sementara sebelum ada admin | `src/content.rs` |
+| Isi portofolio (profil, pengalaman, proyek, prestasi, bidang fokus) | tabel database, model di `src/models/` |
+| Isi awal saat database masih kosong | `database/migrations/2026_12_13_100100_insert_initial_portfolio.rs` |
+| Halaman admin: login dan CRUD | `src/http/handlers/admin/`, `resources/js/pages/admin/` |
+| Perintah `admin:user` | `src/console/admin.rs` |
 | Default `<head>` (deskripsi, canonical, Open Graph) | `src/app.rs`, `with_head` |
 | Halaman React | `resources/js/pages/` |
 | Komponen dan tipe props | `resources/js/components/`, `resources/js/types/` |
-| Screenshot proyek | `public/images/projects/` |
+| Screenshot proyek bawaan | `public/images/projects/` |
+| Screenshot yang di-upload dari admin | `storage/app/public/projects/`, tampil di `/storage/projects/...` |
 
 ## Docker
 
@@ -64,3 +70,13 @@ DATABASE_URL=postgres://user:password@host:5432/gpadaka
 ```
 
 `APP_ENV=production`, `APP_DEBUG=false`, `INERTIA_SSR=true`, dan `SERVER_HOST=0.0.0.0` sudah diatur di image.
+
+Screenshot yang di-upload dari admin disimpan di `/app/storage/app/public`. Pasang **persistent storage** Coolify di path itu, kalau tidak, file-nya hilang setiap deploy.
+
+Akun admin dibuat sekali setelah deploy pertama, dari terminal container di Coolify:
+
+```bash
+./gpadaka admin:user
+```
+
+Tanpa terminal interaktif, isi password lewat environment supaya tidak tercatat di riwayat shell: `ADMIN_PASSWORD=... ./gpadaka admin:user --email kamu@contoh.com`.
