@@ -1,9 +1,35 @@
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::head::Head;
+use laravel::http::middleware::LimitUploads;
 use laravel::prelude::*;
+use laravel::routing::{Action, resource};
 
+use crate::http::handlers::admin::{achievements, dashboard, experiences, focus_areas, profile, projects, sessions};
 use crate::http::handlers::home;
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
+
+    route
+        .with_head(Head::new().hidden_from_robots().title_template("%s · Admin"))
+        .prefix("/admin")
+        .group(|route| {
+            route.middleware(RedirectIfAuthenticated).group(|route| {
+                route.get("/login", sessions::create);
+                route.post("/login", sessions::store);
+            });
+
+            route.middleware(Authenticate).group(|route| {
+                route.get("/", dashboard::show);
+                route.post("/logout", sessions::destroy);
+
+                resource!(profile).single();
+                resource!(experiences);
+                resource!(projects).middleware_for([Action::Store, Action::Update], LimitUploads::megabytes(8));
+                resource!(achievements);
+                resource!(focus_areas);
+            });
+        });
 
     route.fallback(async || laravel::abort(404));
 }

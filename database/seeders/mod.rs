@@ -1,17 +1,8 @@
 use laravel::db::seeder;
-use laravel::model::create;
 
-use crate::models::User;
-
+/// The site's content comes from the initial content migration and the admin account from `admin:user`,
+/// so there is nothing to seed by default.
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    // User::factory().count(10).create().await?;
-
-    create!(User::factory() {
-        name: "Test User",
-        email: "test@example.com",
-    })
-    .await?;
-
     Ok(())
 }
