@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
 import { Field, PrimaryButton, TextInput } from '../../components/admin';
+import { LogoMark } from '../../components/site';
 
 export default function Login() {
     const form = useForm({ email: '', password: '', remember: false });
@@ -15,9 +16,7 @@ export default function Login() {
         <main className="flex min-h-screen items-center justify-center bg-surface px-6 py-16">
             <div className="w-full max-w-sm bg-white p-8 sm:p-10">
                 <a href="/" className="mb-8 flex items-center gap-2.5 font-semibold">
-                    <span className="flex size-[30px] items-center justify-center bg-accent font-mono text-[13px] font-medium text-white">
-                        gp
-                    </span>
+                    <LogoMark />
                     Gusti Padaka
                 </a>
                 <h1 className="mb-1.5 text-2xl font-bold tracking-[-0.03em]">Log in</h1>

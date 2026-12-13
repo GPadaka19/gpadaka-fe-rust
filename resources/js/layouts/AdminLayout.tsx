@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { LogoMark } from '../components/site';
 import type { SharedProps } from '../types/portfolio';
 
 const navigation = [
@@ -23,9 +24,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <header className="border-b border-line">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3 sm:px-8">
                     <Link href="/admin" className="flex items-center gap-2.5 py-2 font-semibold">
-                        <span className="flex size-[30px] items-center justify-center bg-accent font-mono text-[13px] font-medium text-white">
-                            gp
-                        </span>
+                        <LogoMark />
                         Admin
                     </Link>
                     <div className="flex flex-wrap items-center gap-x-5 text-sm">

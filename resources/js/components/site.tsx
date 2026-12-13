@@ -131,15 +131,18 @@ export function useSmoothAnchors() {
     }, []);
 }
 
+/** The GP mark, the same image as the favicon. It sits beside the name, so it has no alt text of its own. */
+export function LogoMark() {
+    return <img src="/images/logo.png" alt="" width={30} height={30} className="size-[30px] shrink-0" />;
+}
+
 /** On the home page the links scroll to its sections; elsewhere they go back to them. */
 export function SiteHeader({ profile, onHome = false }: { profile: Contact; onHome?: boolean }) {
     const section = (id: string) => (onHome ? `#${id}` : `/#${id}`);
     const linkClass = 'py-3 hover:underline hover:underline-offset-4';
     const mark = (
         <>
-            <span className="flex size-[30px] items-center justify-center bg-accent font-mono text-[13px] font-medium text-white">
-                gp
-            </span>
+            <LogoMark />
             gpadaka
         </>
     );
