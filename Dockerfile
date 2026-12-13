@@ -5,7 +5,9 @@ FROM node:24-trixie-slim AS assets
 WORKDIR /app
 RUN npm install --global pnpm@12.29.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
+# Cache ids are this project's own: BuildKit shares a cache id across every build on the host, and the VPS's
+# shared `pnpm` store, written by another project's older pnpm, made pnpm 12 die with a bus error.
+RUN --mount=type=cache,id=gpadaka-pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 COPY vite.config.ts tsconfig.json ./
 COPY resources ./resources
 RUN pnpm run build:ssr
@@ -20,8 +22,8 @@ COPY database ./database
 COPY resources/views ./resources/views
 # COPY keeps the files' old timestamps, so Cargo would reuse a stale binary from the cached target/: touch the
 # app's own sources so it always recompiles them, while dependencies still come from the cache.
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/app/target \
+RUN --mount=type=cache,id=gpadaka-cargo-registry,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=gpadaka-target,target=/app/target \
     find src database resources build.rs -type f -exec touch {} + \
     && cargo build --release --locked \
     && cp target/release/gpadaka /usr/local/bin/gpadaka
