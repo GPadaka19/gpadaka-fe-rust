@@ -23,9 +23,9 @@ async fn a_project_shows_its_screenshots(app: Application) {
     app.get("/projects/laborlex-ai")
         .await
         .assert_inertia()
-        .equals("project.image", "/images/projects/laborlex.webp")
-        .equals("project.gallery.0", "/images/projects/laborlex-contract.webp")
-        .equals("project.gallery.1", "/images/projects/laborlex-home.webp");
+        .equals("project.image", "/images/projects/laborlex-ask.webp")
+        .equals("project.gallery.0", "/images/projects/laborlex-screening.webp")
+        .equals("project.gallery.1", "/images/projects/laborlex-welcome.webp");
 
     app.get("/projects/shift-master")
         .await
