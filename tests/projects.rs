@@ -13,7 +13,7 @@ async fn a_project_has_its_own_page(app: Application) {
         .satisfies("project.description_html", |html: String| {
             html.starts_with("<p>Pothole Detection System finds potholes")
         })
-        .equals("previous.slug", "laborlex-ai")
+        .equals("previous.slug", "deep-fry")
         .equals("next.slug", "certify-nft")
         .equals("profile.email", "hello@gpadaka.com");
 }
@@ -32,6 +32,19 @@ async fn a_project_shows_its_screenshots(app: Application) {
         .assert_inertia()
         .equals("project.image", "/images/projects/shiftmaster-jadwal.webp")
         .equals("project.gallery.0", "/images/projects/shiftmaster-roster.webp");
+}
+
+#[laravel::test]
+async fn deep_fry_links_its_repository(app: Application) {
+    app.get("/projects/deep-fry")
+        .await
+        .assert_inertia()
+        .equals("project.name", "Deep Fry")
+        .equals("project.repo_url", "https://github.com/GPadaka19/DeepFry")
+        .equals("project.image", "/images/projects/deepfry.webp")
+        .equals("project.gallery.1", "/images/projects/deepfry-client.webp")
+        .equals("previous.slug", "laborlex-ai")
+        .equals("next.slug", "pothole-detection");
 }
 
 #[laravel::test]

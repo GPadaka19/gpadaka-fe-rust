@@ -141,7 +141,7 @@ async fn the_dashboard_counts_the_content(app: Application) -> laravel::Result<(
         .await
         .assert_inertia()
         .component("admin/Dashboard")
-        .equals("counts.projects", 5)
+        .equals("counts.projects", 6)
         .equals("counts.experiences", 7)
         .equals("user.email", "admin@example.com");
 
