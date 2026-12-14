@@ -18,8 +18,9 @@ async fn the_home_page_shows_the_portfolio(app: Application) {
         .has_count("profile.about", 4)
         .equals("achievements.2.date", "Jul 2020")
         .has_count("experiences", 7)
-        .has_count("projects", 5)
+        .has_count("projects", 6)
         .equals("projects.1.slug", "laborlex-ai")
+        .equals("projects.2.slug", "deep-fry")
         .has_count("achievements", 3);
 }
 
