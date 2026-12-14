@@ -13,7 +13,7 @@ async fn a_project_has_its_own_page(app: Application) {
         .satisfies("project.description_html", |html: String| {
             html.starts_with("<p>Pothole Detection System finds potholes")
         })
-        .equals("previous.slug", "deep-fry")
+        .equals("previous.slug", "laborlex-ai")
         .equals("next.slug", "certify-nft")
         .equals("profile.email", "hello@gpadaka.com");
 }
@@ -43,8 +43,8 @@ async fn deep_fry_links_its_repository(app: Application) {
         .equals("project.repo_url", "https://github.com/GPadaka19/DeepFry")
         .equals("project.image", "/images/projects/deepfry.webp")
         .equals("project.gallery.1", "/images/projects/deepfry-client.webp")
-        .equals("previous.slug", "laborlex-ai")
-        .equals("next.slug", "pothole-detection");
+        .equals("previous.slug", "shift-master")
+        .equals("next.slug", "laborlex-ai");
 }
 
 #[laravel::test]
@@ -53,7 +53,7 @@ async fn the_first_and_last_projects_link_one_way(app: Application) {
         .await
         .assert_inertia()
         .equals("previous", serde_json::Value::Null)
-        .equals("next.slug", "laborlex-ai");
+        .equals("next.slug", "deep-fry");
 
     app.get("/projects/fintrack")
         .await
