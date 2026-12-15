@@ -25,6 +25,14 @@ impl Turnstile {
     }
 }
 
+/// Google Analytics 4, which counts visits to the public site. The measurement ID (`G-…`) is on the
+/// property's web data stream (Admin → Data streams). Without it, no tag loads.
+#[derive(Debug, Clone, Section)]
+pub struct GoogleAnalytics {
+    #[env("GOOGLE_ANALYTICS_ID")]
+    pub measurement_id: Option<String>,
+}
+
 /// The Telegram bot that tells the site's owner when someone downloads the CV. Without both values,
 /// no message is sent.
 #[derive(Debug, Clone, Section)]
