@@ -1,9 +1,28 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
+import type { MouseEvent } from 'react';
 
+import { Lightbox, opensInLightbox } from '../components/lightbox';
 import { ArrowUpRightIcon, SectionHeading, SiteFooter, SiteHeader, Tags } from '../components/site';
 import type { ProjectPage } from '../types/portfolio';
 
 export default function Project({ profile, project, previous, next }: ProjectPage) {
+    const [shown, setShown] = useState<number | null>(null);
+    const slides = [
+        ...(project.image ? [{ src: project.image, alt: `Screenshot of ${project.name}` }] : []),
+        ...project.gallery.map((src, index) => ({ src, alt: `Screenshot ${index + 1} of ${project.name}` })),
+    ];
+    const galleryStart = project.image ? 1 : 0;
+
+    function show(index: number) {
+        return (event: MouseEvent) => {
+            if (opensInLightbox(event)) {
+                event.preventDefault();
+                setShown(index);
+            }
+        };
+    }
+
     return (
         <>
             <a
@@ -57,7 +76,11 @@ export default function Project({ profile, project, previous, next }: ProjectPag
 
                 <div id="overview" className="flex min-w-0 flex-1 scroll-mt-12 flex-col gap-16">
                     {project.image ? (
-                        <a href={project.image} aria-label={`Open the screenshot of ${project.name} full size`}>
+                        <a
+                            href={project.image}
+                            onClick={show(0)}
+                            aria-label={`Open the screenshot of ${project.name} full size`}
+                        >
                             <img
                                 src={project.image}
                                 alt={`Screenshot of ${project.name}`}
@@ -94,6 +117,7 @@ export default function Project({ profile, project, previous, next }: ProjectPag
                                     <li key={screenshot}>
                                         <a
                                             href={screenshot}
+                                            onClick={show(galleryStart + index)}
                                             aria-label={`Open screenshot ${index + 1} of ${project.name} full size`}
                                         >
                                             <img
@@ -142,6 +166,8 @@ export default function Project({ profile, project, previous, next }: ProjectPag
             </main>
 
             <SiteFooter profile={profile} label="Contact" />
+
+            <Lightbox slides={slides} index={shown} onIndexChange={setShown} label={`Screenshots of ${project.name}`} />
         </>
     );
 }

@@ -42,6 +42,11 @@
     :focus-visible {
         @apply outline-2 outline-offset-2 outline-accent;
     }
+
+    /* The lightbox covers the page, which stays put behind it. */
+    html:has(.lightbox[open]) {
+        overflow: hidden;
+    }
 }
 
 /* A project's write-up, rendered from Markdown on the server. */
