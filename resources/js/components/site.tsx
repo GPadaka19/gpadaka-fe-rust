@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { ReactNode, SVGProps } from 'react';
 
+import { track } from '../analytics';
 import type { Contact } from '../types/portfolio';
 
 export function SectionHeading({ number, children }: { number: string; children: ReactNode }) {
@@ -237,6 +238,7 @@ export function SiteFooter({ profile, label }: { profile: Contact; label: string
                 </h2>
                 <a
                     href={`mailto:${profile.email}`}
+                    onClick={() => track('contact', { method: 'email' })}
                     className="flex items-center gap-3 self-start bg-white px-[22px] py-4 text-lg font-medium text-ink hover:bg-accent hover:text-white"
                 >
                     {profile.email}
@@ -245,10 +247,18 @@ export function SiteFooter({ profile, label }: { profile: Contact; label: string
                 <div className="mt-14 flex flex-wrap justify-between gap-3 border-t border-night-line pt-6">
                     <span className="font-mono text-xs text-[#999]">© 2026 {profile.name} · South Jakarta</span>
                     <div className="flex gap-6 text-sm">
-                        <a href={profile.github_url} className="hover:underline hover:underline-offset-4">
+                        <a
+                            href={profile.github_url}
+                            onClick={() => track('contact', { method: 'github' })}
+                            className="hover:underline hover:underline-offset-4"
+                        >
                             GitHub
                         </a>
-                        <a href={profile.linkedin_url} className="hover:underline hover:underline-offset-4">
+                        <a
+                            href={profile.linkedin_url}
+                            onClick={() => track('contact', { method: 'linkedin' })}
+                            className="hover:underline hover:underline-offset-4"
+                        >
                             LinkedIn
                         </a>
                         <a href="#top" className="hover:underline hover:underline-offset-4">

@@ -5,6 +5,7 @@ import type { FormEvent } from 'react';
 import { Field, PrimaryButton, TextArea, TextInput } from '../components/form';
 import { DownloadIcon, SiteFooter, SiteHeader } from '../components/site';
 import { Turnstile } from '../components/turnstile';
+import { track } from '../analytics';
 import type { CvDownload, CvPage } from '../types/portfolio';
 
 function isDownload(value: unknown): value is CvDownload {
@@ -36,7 +37,11 @@ export default function Cv({ profile, available, site_key, purposes }: CvPage) {
                     </p>
                     <p className="text-[15px] leading-relaxed text-subtle">
                         I only use these details to know who&apos;s reading. No mailing lists. Rather talk first? Email{' '}
-                        <a href={`mailto:${profile.email}`} className="text-accent underline underline-offset-4">
+                        <a
+                            href={`mailto:${profile.email}`}
+                            onClick={() => track('contact', { method: 'email' })}
+                            className="text-accent underline underline-offset-4"
+                        >
                             {profile.email}
                         </a>
                         .
@@ -55,6 +60,7 @@ export default function Cv({ profile, available, site_key, purposes }: CvPage) {
                                 Email me at{' '}
                                 <a
                                     href={`mailto:${profile.email}`}
+                                    onClick={() => track('contact', { method: 'email' })}
                                     className="text-accent underline underline-offset-4"
                                 >
                                     {profile.email}
@@ -72,8 +78,9 @@ export default function Cv({ profile, available, site_key, purposes }: CvPage) {
 }
 
 function Thanks({ download }: { download: CvDownload }) {
-    // Start the download once, as soon as the page shows the confirmation.
+    // Count the request and start the download once, as soon as the page shows the confirmation.
     useEffect(() => {
+        track('generate_lead', { lead_source: 'cv_request' });
         window.location.assign(download.url);
     }, [download.url]);
 
