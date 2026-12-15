@@ -88,6 +88,30 @@ export function ArrowUpRightIcon(props: IconProps) {
     );
 }
 
+export function CloseIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="M6 6l12 12M18 6 6 18" />
+        </Icon>
+    );
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="m15 5-7 7 7 7" />
+        </Icon>
+    );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+    return (
+        <Icon {...props}>
+            <path d="m9 5 7 7-7 7" />
+        </Icon>
+    );
+}
+
 /**
  * Scrolls smoothly to a section when an in-page link (`#about`) is clicked. This isn't CSS
  * `scroll-behavior: smooth`, because Inertia's own scrolling (to the top of a new page, or back to where
