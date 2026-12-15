@@ -13,6 +13,7 @@ import {
     Tags,
     useSmoothAnchors,
 } from '../components/site';
+import { track } from '../analytics';
 import type { Portfolio } from '../types/portfolio';
 
 const sections = [
@@ -117,6 +118,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         )}
                         <a
                             href={profile.github_url}
+                            onClick={() => track('contact', { method: 'github' })}
                             aria-label="GitHub"
                             className="flex size-11 items-center justify-center bg-surface hover:bg-surface-strong"
                         >
@@ -124,6 +126,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         </a>
                         <a
                             href={profile.linkedin_url}
+                            onClick={() => track('contact', { method: 'linkedin' })}
                             aria-label="LinkedIn"
                             className="flex size-11 items-center justify-center bg-surface hover:bg-surface-strong"
                         >
@@ -131,6 +134,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                         </a>
                         <a
                             href={`mailto:${profile.email}`}
+                            onClick={() => track('contact', { method: 'email' })}
                             aria-label="Email"
                             className="flex size-11 items-center justify-center bg-surface hover:bg-surface-strong"
                         >
@@ -213,6 +217,12 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                                             {/* The link's ::after covers the whole card, so the card is one big link... */}
                                             <Link
                                                 href={`/projects/${project.slug}`}
+                                                onClick={() =>
+                                                    track('select_content', {
+                                                        content_type: 'project',
+                                                        content_id: project.slug,
+                                                    })
+                                                }
                                                 className="after:absolute after:inset-0"
                                             >
                                                 {project.name}

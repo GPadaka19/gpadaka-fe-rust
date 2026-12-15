@@ -3,6 +3,7 @@
 export interface SharedProps {
     name: string;
     user: { name: string; email: string } | null;
+    google_analytics_id: string | null;
     [key: string]: unknown;
 }
 
