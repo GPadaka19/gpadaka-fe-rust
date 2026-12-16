@@ -240,6 +240,60 @@ async fn an_experience_is_added_edited_and_deleted(app: Application) -> laravel:
 }
 
 #[laravel::test]
+async fn an_experience_gets_certificates_and_loses_one(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("public")?;
+    let user = admin().await?;
+    let experience = Experience::query()
+        .filter(Experience::role.eq("Master Trainer"))
+        .first_or_fail()
+        .await?;
+    let form = [
+        ("_method", "put"),
+        ("role", "Master Trainer"),
+        ("organization", "Yayasan Sagasitas Indonesia"),
+        ("summary", "Taught cloud computing."),
+        ("tags", "AWS"),
+        ("started_on", "2021-05-01"),
+        ("ended_on", "2025-02-01"),
+    ];
+
+    app.post(format!("/admin/experiences/{}", experience.id))
+        .acting_as(&user)
+        .attach("certificate_files[]", Attachment::fake_image("talenta.png", 1280, 900))
+        .attach("certificate_files[]", Attachment::fake_image("trainer.png", 1280, 900))
+        .form(form)
+        .await
+        .assert_redirect_to("/admin/experiences");
+
+    let experience = Experience::find(experience.id)
+        .await?
+        .expect("the experience still exists");
+    assert_eq!(experience.certificates.len(), 2);
+    let (first, second) = (experience.certificates[0].clone(), experience.certificates[1].clone());
+    disk.assert_exists(first.trim_start_matches("/storage/")).await;
+
+    app.post(format!("/admin/experiences/{}", experience.id))
+        .acting_as(&user)
+        .form([form.as_slice(), &[("remove_certificates[]", first.as_str())]].concat())
+        .await
+        .assert_redirect_to("/admin/experiences");
+
+    let experience = Experience::find(experience.id)
+        .await?
+        .expect("the experience still exists");
+    assert_eq!(experience.certificates.as_slice(), std::slice::from_ref(&second));
+    disk.assert_missing(first.trim_start_matches("/storage/")).await;
+
+    app.delete(format!("/admin/experiences/{}", experience.id))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/admin/experiences");
+    disk.assert_missing(second.trim_start_matches("/storage/")).await;
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn an_experience_cannot_end_before_it_starts(app: Application) -> laravel::Result<()> {
     let user = admin().await?;
 

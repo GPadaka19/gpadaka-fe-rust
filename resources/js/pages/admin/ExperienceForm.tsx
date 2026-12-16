@@ -1,29 +1,38 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-import { Field, FormActions, PageHeader, TextArea, TextInput, fromMonth, toMonth } from '../../components/admin';
+import {
+    Field,
+    FormActions,
+    ImagesField,
+    PageHeader,
+    TextArea,
+    TextInput,
+    fromMonth,
+    toMonth,
+} from '../../components/admin';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Experience } from '../../types/portfolio';
 
 export default function ExperienceForm({ experience }: { experience: Experience | null }) {
+    // Files can't be sent with PUT, so an edit posts with _method, placed before the files so the server reads it first.
     const form = useForm({
+        _method: experience ? 'put' : 'post',
         role: experience?.role ?? '',
         organization: experience?.organization ?? '',
         summary: experience?.summary ?? '',
         tags: experience?.tags.join(', ') ?? '',
         started_on: toMonth(experience?.started_on),
         ended_on: toMonth(experience?.ended_on),
+        remove_certificates: [] as string[],
+        certificate_files: [] as File[],
     });
 
     form.transform((data) => ({ ...data, started_on: fromMonth(data.started_on), ended_on: fromMonth(data.ended_on) }));
 
     function submit(event: FormEvent) {
         event.preventDefault();
-        if (experience) {
-            form.put(`/admin/experiences/${experience.id}`);
-        } else {
-            form.post('/admin/experiences');
-        }
+        form.post(experience ? `/admin/experiences/${experience.id}` : '/admin/experiences', { forceFormData: true });
     }
 
     return (
@@ -93,6 +102,19 @@ export default function ExperienceForm({ experience }: { experience: Experience 
                         />
                     </Field>
                 </div>
+
+                <ImagesField
+                    id="certificate_files"
+                    legend="Certificates"
+                    label="Add certificates"
+                    hint="Opened from a link below the summary."
+                    images={experience?.certificates ?? []}
+                    alt={(number) => `Certificate ${number}, ${experience?.role}`}
+                    removed={form.data.remove_certificates}
+                    onRemovedChange={(removed) => form.setData('remove_certificates', removed)}
+                    onFilesChange={(files) => form.setData('certificate_files', files)}
+                    errors={form.errors}
+                />
 
                 <FormActions
                     processing={form.processing}

@@ -1,7 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
-import { PrimaryButton } from './form';
+import { Field, PrimaryButton } from './form';
 
 export { Field, PrimaryButton, TextArea, TextInput } from './form';
 
@@ -54,6 +54,84 @@ export function FormActions({
                 Cancel
             </Link>
         </div>
+    );
+}
+
+/** A list of images: the current ones, each with a box to remove it, and a picker to add more. */
+export function ImagesField({
+    id,
+    legend,
+    label,
+    hint,
+    images,
+    alt,
+    removed,
+    onRemovedChange,
+    onFilesChange,
+    errors,
+}: {
+    id: string;
+    legend: string;
+    label: string;
+    hint: string;
+    images: string[];
+    alt: (number: number) => string;
+    removed: string[];
+    onRemovedChange: (removed: string[]) => void;
+    onFilesChange: (files: File[]) => void;
+    errors: Partial<Record<string, string>>;
+}) {
+    // Each file is checked on its own, so an error can come back for gallery_files.2 rather than the whole list.
+    const error = errors[id] ?? Object.entries(errors).find(([field]) => field.startsWith(`${id}.`))?.[1];
+
+    return (
+        <fieldset className="flex flex-col gap-3">
+            <legend className="mb-1.5 text-sm font-medium">{legend}</legend>
+            {images.length > 0 && (
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {images.map((image, index) => (
+                        <li key={image} className="flex flex-col gap-1">
+                            <img
+                                src={image}
+                                alt={alt(index + 1)}
+                                className={`aspect-[16/10] w-full border border-line object-cover ${removed.includes(image) ? 'opacity-40' : ''}`}
+                            />
+                            <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
+                                <input
+                                    type="checkbox"
+                                    checked={removed.includes(image)}
+                                    onChange={(event) =>
+                                        onRemovedChange(
+                                            event.target.checked
+                                                ? [...removed, image]
+                                                : removed.filter((other) => other !== image),
+                                        )
+                                    }
+                                    className="size-4 accent-accent"
+                                />
+                                Remove
+                            </label>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Field
+                id={id}
+                label={label}
+                error={error}
+                hint={`${hint} Choose several at once, up to 10, each PNG, JPG or WebP up to 4 MB.`}
+            >
+                <input
+                    id={id}
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => onFilesChange(Array.from(event.target.files ?? []))}
+                    aria-describedby={error ? `${id}-error` : `${id}-hint`}
+                    className="text-[15px] file:mr-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-accent-soft file:px-4 file:font-medium file:text-accent"
+                />
+            </Field>
+        </fieldset>
     );
 }
 

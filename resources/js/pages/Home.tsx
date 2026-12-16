@@ -1,8 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
+import { Lightbox, opensInLightbox } from '../components/lightbox';
 import {
     ArrowUpRightIcon,
+    CertificateIcon,
     DownloadIcon,
     GitHubIcon,
     LinkedInIcon,
@@ -53,6 +55,42 @@ function useActiveSection(ids: string[]) {
 }
 
 const sectionIds = sections.map((section) => section.id);
+
+// One link opens every certificate of an experience in the lightbox. Without JavaScript it opens the first one.
+function Certificates({ experience }: { experience: Portfolio['experiences'][number] }) {
+    const [shown, setShown] = useState<number | null>(null);
+    const count = experience.certificates.length;
+    const slides = experience.certificates.map((src, index) => ({
+        src,
+        alt: `Certificate ${index + 1} of ${count}, ${experience.role} at ${experience.organization}`,
+    }));
+    const label = count > 1 ? 'Certificates' : 'Certificate';
+
+    return (
+        <>
+            <a
+                href={experience.certificates[0]}
+                onClick={(event) => {
+                    if (opensInLightbox(event)) {
+                        event.preventDefault();
+                        setShown(0);
+                    }
+                }}
+                aria-label={`${label}, ${experience.role}`}
+                className="inline-flex items-center gap-1.5 self-start py-1.5 font-mono text-xs text-subtle hover:text-accent"
+            >
+                <CertificateIcon />
+                {label}
+            </a>
+            <Lightbox
+                slides={slides}
+                index={shown}
+                onIndexChange={setShown}
+                label={`${label}, ${experience.role} at ${experience.organization}`}
+            />
+        </>
+    );
+}
 
 export default function Home({ profile, focus, experiences, projects, achievements }: Portfolio) {
     const active = useActiveSection(sectionIds);
@@ -181,6 +219,7 @@ export default function Home({ profile, focus, experiences, projects, achievemen
                                         </h3>
                                         <p className="text-[15px] leading-relaxed text-muted">{experience.summary}</p>
                                         <Tags items={experience.tags} />
+                                        {experience.certificates.length > 0 && <Certificates experience={experience} />}
                                     </div>
                                 </li>
                             ))}

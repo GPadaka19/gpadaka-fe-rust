@@ -48,6 +48,21 @@ async fn deep_fry_links_its_repository(app: Application) {
 }
 
 #[laravel::test]
+async fn offline_projects_link_only_their_source(app: Application) {
+    for slug in ["pothole-detection", "certify-nft", "fintrack"] {
+        app.get(format!("/projects/{slug}"))
+            .await
+            .assert_inertia()
+            .equals("project.url", serde_json::Value::Null);
+    }
+
+    app.get("/projects/pothole-detection")
+        .await
+        .assert_inertia()
+        .equals("project.repo_url", "https://github.com/GPadaka19/D20-FE");
+}
+
+#[laravel::test]
 async fn the_first_and_last_projects_link_one_way(app: Application) {
     app.get("/projects/shift-master")
         .await

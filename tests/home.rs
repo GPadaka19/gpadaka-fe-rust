@@ -1,4 +1,5 @@
 use laravel::testing::prelude::*;
+use serde_json::json;
 
 #[laravel::test]
 async fn the_home_page_shows_the_portfolio(app: Application) {
@@ -22,6 +23,23 @@ async fn the_home_page_shows_the_portfolio(app: Application) {
         .equals("projects.1.slug", "deep-fry")
         .equals("projects.2.slug", "laborlex-ai")
         .has_count("achievements", 3);
+}
+
+#[laravel::test]
+async fn lab_and_studio_share_their_certificate(app: Application) {
+    let certificate = json!([
+        "/images/certificates/upt-student-staff.webp",
+        "/images/certificates/upt-student-staff-assessment.webp",
+    ]);
+
+    app.get("/")
+        .await
+        .assert_inertia()
+        .equals("experiences.2.role", "Student Staff, UPT Studio")
+        .equals("experiences.2.certificates", certificate.clone())
+        .equals("experiences.3.role", "Student Staff, UPT Lab")
+        .equals("experiences.3.certificates", certificate)
+        .equals("experiences.0.certificates", json!([]));
 }
 
 #[laravel::test]
