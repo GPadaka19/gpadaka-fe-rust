@@ -13,7 +13,8 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        // Coolify holds a pasted copy of the maintenance page, so it stays as written.
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'docker/maintenance.html'],
     },
     plugins: lazyPlugins(() => [
         laravel({

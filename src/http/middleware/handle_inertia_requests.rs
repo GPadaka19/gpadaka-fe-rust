@@ -38,7 +38,12 @@ impl inertia::Middleware for HandleInertiaRequests {
 /// The GA4 measurement ID, on the public site only: the owner's visits to the admin area would skew the numbers.
 fn google_analytics_id(request: &Request) -> Option<String> {
     let config = laravel::config();
-    let in_admin = match config.section::<Admin>().domain.as_deref().filter(|domain| !domain.is_empty()) {
+    let in_admin = match config
+        .section::<Admin>()
+        .domain
+        .as_deref()
+        .filter(|domain| !domain.is_empty())
+    {
         Some(domain) => request.host() == domain,
         None => request.resembles("admin") || request.resembles("admin/*"),
     };
