@@ -76,6 +76,7 @@ struct ExperienceProps<'a> {
     organization: &'a str,
     summary: &'a str,
     tags: &'a [String],
+    certificates: &'a [String],
 }
 
 impl<'a> From<&'a Experience> for ExperienceProps<'a> {
@@ -87,6 +88,7 @@ impl<'a> From<&'a Experience> for ExperienceProps<'a> {
             organization: &experience.organization,
             summary: &experience.summary,
             tags: &experience.tags,
+            certificates: &experience.certificates,
         }
     }
 }
