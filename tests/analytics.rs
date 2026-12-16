@@ -56,3 +56,21 @@ async fn without_a_measurement_id_no_tag_loads(app: Application) {
         .assert_inertia()
         .equals("google_analytics_id", Value::Null);
 }
+
+#[laravel::test]
+async fn short_links_tell_google_analytics_where_a_visit_came_from(app: Application) {
+    for (link, source, medium, campaign) in [
+        ("/ig", "instagram", "social", "bio"),
+        ("/wa", "whatsapp", "social", "profile"),
+        ("/linkedin", "linkedin", "social", "profile"),
+        ("/github", "github", "referral", "profile"),
+        ("/email", "email", "email", "signature"),
+    ] {
+        app.get(link).await.assert_redirect_to(format!(
+            "/?utm_source={source}&utm_medium={medium}&utm_campaign={campaign}"
+        ));
+    }
+
+    // Instagram adds its own parameter to every link...
+    app.get("/ig?fbclid=abc").await.assert_redirect();
+}
