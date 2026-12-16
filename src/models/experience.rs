@@ -13,6 +13,9 @@ pub struct Experience {
     pub tags: Json<Vec<String>>,
     pub started_on: Date,
     pub ended_on: Option<Date>,
+    /// Certificate images, in the order they show.
+    #[default]
+    pub certificates: Json<Vec<String>>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

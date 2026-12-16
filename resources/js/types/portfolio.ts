@@ -35,6 +35,7 @@ export interface Experience {
     tags: string[];
     started_on: string;
     ended_on: string | null;
+    certificates: string[];
 }
 
 export interface Project {
@@ -61,7 +62,7 @@ export interface Achievement {
 export interface Portfolio {
     profile: Omit<Profile, 'id' | 'about'> & { about: string[]; cv_available: boolean };
     focus: FocusArea[];
-    experiences: { id: number; period: string; role: string; organization: string; summary: string; tags: string[] }[];
+    experiences: (Omit<Experience, 'started_on' | 'ended_on'> & { period: string })[];
     projects: Omit<Project, 'description' | 'position' | 'gallery'>[];
     achievements: { id: number; date: string; title: string }[];
 }

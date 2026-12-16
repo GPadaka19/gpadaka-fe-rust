@@ -89,6 +89,15 @@ export function ArrowUpRightIcon(props: IconProps) {
     );
 }
 
+export function CertificateIcon(props: IconProps) {
+    return (
+        <Icon width="16" height="16" {...props}>
+            <circle cx="12" cy="9" r="5" />
+            <path d="m8.8 13-1.3 8 4.5-2.5 4.5 2.5-1.3-8" />
+        </Icon>
+    );
+}
+
 export function CloseIcon(props: IconProps) {
     return (
         <Icon {...props}>

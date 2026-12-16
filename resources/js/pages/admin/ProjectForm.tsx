@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-import { Field, FormActions, PageHeader, TextArea, TextInput } from '../../components/admin';
+import { Field, FormActions, ImagesField, PageHeader, TextArea, TextInput } from '../../components/admin';
 import AdminLayout from '../../layouts/AdminLayout';
 import type { Project } from '../../types/portfolio';
 
@@ -22,19 +22,6 @@ export default function ProjectForm({ project }: { project: Project | null }) {
         remove_gallery: [] as string[],
         gallery_files: [] as File[],
     });
-    // Each file is checked on its own, so an error can come back for gallery_files.2 rather than the whole list.
-    const galleryError =
-        form.errors.gallery_files ??
-        Object.entries(form.errors).find(([field]) => field.startsWith('gallery_files.'))?.[1];
-
-    function toggleRemoval(screenshot: string, remove: boolean) {
-        form.setData(
-            'remove_gallery',
-            remove
-                ? [...form.data.remove_gallery, screenshot]
-                : form.data.remove_gallery.filter((other) => other !== screenshot),
-        );
-    }
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -178,47 +165,18 @@ export default function ProjectForm({ project }: { project: Project | null }) {
                     )}
                 </fieldset>
 
-                <fieldset className="flex flex-col gap-3">
-                    <legend className="mb-1.5 text-sm font-medium">More screenshots</legend>
-                    {project && project.gallery.length > 0 && (
-                        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            {project.gallery.map((screenshot, index) => (
-                                <li key={screenshot} className="flex flex-col gap-1">
-                                    <img
-                                        src={screenshot}
-                                        alt={`Screenshot ${index + 1} of ${project.name}`}
-                                        className={`aspect-[16/10] w-full border border-line object-cover ${form.data.remove_gallery.includes(screenshot) ? 'opacity-40' : ''}`}
-                                    />
-                                    <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
-                                        <input
-                                            type="checkbox"
-                                            checked={form.data.remove_gallery.includes(screenshot)}
-                                            onChange={(event) => toggleRemoval(screenshot, event.target.checked)}
-                                            className="size-4 accent-accent"
-                                        />
-                                        Remove
-                                    </label>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    <Field
-                        id="gallery_files"
-                        label="Add screenshots"
-                        error={galleryError}
-                        hint="Shown below the write-up. Choose several at once, up to 10, each PNG, JPG or WebP up to 4 MB."
-                    >
-                        <input
-                            id="gallery_files"
-                            type="file"
-                            multiple
-                            accept="image/png,image/jpeg,image/webp"
-                            onChange={(event) => form.setData('gallery_files', Array.from(event.target.files ?? []))}
-                            aria-describedby={galleryError ? 'gallery_files-error' : 'gallery_files-hint'}
-                            className="text-[15px] file:mr-4 file:min-h-11 file:cursor-pointer file:border-0 file:bg-accent-soft file:px-4 file:font-medium file:text-accent"
-                        />
-                    </Field>
-                </fieldset>
+                <ImagesField
+                    id="gallery_files"
+                    legend="More screenshots"
+                    label="Add screenshots"
+                    hint="Shown below the write-up."
+                    images={project?.gallery ?? []}
+                    alt={(number) => `Screenshot ${number} of ${project?.name}`}
+                    removed={form.data.remove_gallery}
+                    onRemovedChange={(removed) => form.setData('remove_gallery', removed)}
+                    onFilesChange={(files) => form.setData('gallery_files', files)}
+                    errors={form.errors}
+                />
 
                 <FormActions
                     processing={form.processing}
